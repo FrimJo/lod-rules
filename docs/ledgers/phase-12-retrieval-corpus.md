@@ -92,10 +92,20 @@ method and the corrections are in [ask-quality-evaluation.md](../ask-quality-eva
   `optional_rules` cases do not exercise them. Retrieval does not relabel them "optional",
   because that would collapse the book's terms. Marking them would need a canonical
   `optional_system` decision through the extraction workflow.
-- **Labels still missed.** Three corrected ask cases are missed by every configuration
-  because the record a correct answer needs is not retrieved: when a torch goes out
-  (`torch`), the failed-casting Mana rule (`miscast_failed_spell`) and the casting procedure
-  (`claustrophobic_wizard_corridor`).
+- **Labels still missed.** One corrected ask case is missed by every configuration:
+  `claustrophobic_wizard_corridor` needs the casting procedure (`procedure.hero_spell_casting`),
+  and reaching it requires the judgment that casting is an Arcane Arts skill check. Lexical
+  analysis never selects the Magic chapter for the question, and Jev reaches the chapter but not
+  the procedure. Issue #42 (4 December 2026) fixed the other two in `scripts/ask/evidence.ts`
+  and the corpus. `torch`: the section-sibling step limited its search before dropping records
+  already picked; it now drops them first. `miscast_failed_spell`: `core.magic.miscast` prints
+  "as though the spell had failed" but had no dependency; it now depends on
+  `core.magic.casting.failure` (`review.magic.6`). Graph expansion now takes up to three
+  unpicked relation targets per seed and, like heading siblings, they ride on top of the budget,
+  so the new dependency does not crowd out the miscast table. Recall (development / validation /
+  held-out) moved from 78/85/78 to 83/87/81 for lexical and from 86/91/84 to 90/94/86 for Jev +
+  lexical, with no case regressing; Jev alone is unchanged. Mean evidence rose by about 1.2
+  records (Jev + lexical 10.5 → 11.7 on development).
 
 ## Carry-overs
 

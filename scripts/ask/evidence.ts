@@ -146,7 +146,7 @@ function pick(retrieval: Retrieval, analysis: QuestionAnalysis): Map<string, Pic
         const section = retrieval.document(hit.id)?.section_id;
         if (!section) continue;
         const siblings = retrieval
-          .search(question, { sections: [section], limit: 3 })
+          .search(question, { sections: [section] })
           .filter((sibling) => !picked.has(sibling.id))
           .slice(0, 2);
         for (const sibling of siblings) add(sibling.id, `section:${section}`);
@@ -189,9 +189,11 @@ function pick(retrieval: Retrieval, analysis: QuestionAnalysis): Map<string, Pic
           direction: 'out',
           relations: ['see_also', 'uses_table', 'depends_on', 'step_rule'],
         })
-        .filter((edge) => edge.found)
-        .slice(0, 2);
+        .filter((edge) => edge.found && !picked.has(edge.target))
+        .slice(0, 3);
       for (const edge of edges) add(edge.target, `expand:${edge.relation}`);
+      // Found by a printed relation rather than ranking, like heading siblings.
+      structural += edges.length;
     }
   }
 

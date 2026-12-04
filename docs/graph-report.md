@@ -8,7 +8,7 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 
 ## Summary
 
-4939 nodes, 15776 edges (16 derived inverses).
+4939 nodes, 15777 edges (16 derived inverses).
 
 - Dangling ids: 0
 - Cycles: 41 across 2 relations
@@ -20,7 +20,7 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 
 | Category   | Edges |
 | ---------- | ----- |
-| dependency | 6581  |
+| dependency | 6582  |
 | precedence | 44    |
 | reference  | 1184  |
 | structural | 4613  |
@@ -34,7 +34,7 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 | `cites_section`      | structural | 3870  |
 | `component`          | dependency | 21    |
 | `concerns`           | evidence   | 971   |
-| `depends_on`         | dependency | 1178  |
+| `depends_on`         | dependency | 1179  |
 | `enters`             | dependency | 4     |
 | `entity`             | dependency | 549   |
 | `expanded_by`        | precedence | 16    |
