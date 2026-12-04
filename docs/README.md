@@ -9,6 +9,7 @@ Start with the [completion plan](corpus-completion-plan.md) for what remains, th
 | ---------------------------------------------------------- | ------------------------------------------------------------------- |
 | [corpus-completion-plan.md](corpus-completion-plan.md)     | Prioritised remaining work, phase exit conditions, dated status     |
 | [extraction-checkpoint.md](extraction-checkpoint.md)       | Current position, next unit, and which ledger owns it               |
+| [handoff-issue-39.md](handoff-issue-39.md)                 | Handoff for issue #39, final release-readiness closure (plan §7)    |
 | [coverage-report.md](coverage-report.md)                   | Generated section/component progress; never edit by hand            |
 | [graph-report.md](graph-report.md)                         | Generated dependency-graph counts and anomalies; never edit by hand |
 | [../LOD_RULES_CORPUS_PLAN.md](../LOD_RULES_CORPUS_PLAN.md) | Original phase design and data model                                |
