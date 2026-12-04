@@ -2,8 +2,8 @@
  * Rulebook facts the Game Master's table runs on. Every fact carries the page it was read
  * from and, where the corpus has one, the record id. `tests/gm-rules.test.ts` checks these
  * values against the corpus so the table cannot drift from the book. Nothing here is
- * invented: where the corpus has not extracted a rule yet (the Threat tables on p. 89, the
- * effects of darkness) the table says so and asks the Game Master instead.
+ * invented: where the book does not define a rule (the effects of darkness) the table says so
+ * and asks the Game Master instead.
  */
 export interface Cite {
   /** Printed folio, or null for an unnumbered page. */
@@ -1755,7 +1755,7 @@ export const GAPS = {
   maxLevel:
     'The book says reaching the quest max triggers a Wandering Monster. It does not say whether Threat can rise past the max or whether staying at it triggers again; the table holds Threat at the max.',
   darkness:
-    'The corpus records what a lit light source gives (+5 Fear/Terror for all, +5/+10 Perception for the carrier) and that Night Vision ignores darkness. It does not yet record what darkness does to everyone else; check the rulebook.',
+    'A lit light source gives +5 Fear/Terror for all and +5/+10 Perception for the carrier, and Night Vision is not affected by darkness. The book does not define what darkness does to anyone else (issue.dungeon.darkness_undefined); decide at the table.',
   thresholdCrossed:
     'The book says a Wandering Monster appears every time Threat is increased to the threshold. Threat passed the threshold without landing on it; decide whether that counts.',
 } as const;
