@@ -8,7 +8,7 @@ agent context; do not copy it into [AGENTS.md](../AGENTS.md).
 - Section and component progress (generated): [coverage-report.md](coverage-report.md)
 - Phase structure and data model: [LOD_RULES_CORPUS_PLAN.md](../LOD_RULES_CORPUS_PLAN.md)
 
-## Current position — 25 November 2026
+## Current position — 19 December 2026
 
 - Phases 0–3 are complete. Phase 4 core mechanics are extracted and tested.
 - Phase 5 Batches 1–7 are extracted within catalogue scope (Package E).
@@ -186,21 +186,28 @@ agent context; do not copy it into [AGENTS.md](../AGENTS.md).
 - Coverage: see the generated [coverage report](coverage-report.md); 677 sections reviewed.
   Phase 10 is closed: Steps 2–3 carried it out and Step 3's exit is its exit. Core Phases 0–12
   are done.
+- Release readiness (plan §7) is closed (19 December, issue #39): the full gate passes on a clean
+  `main`, repeat builds are byte-identical, and a fresh clone on the CI toolchain (Node 24,
+  `npm ci`) reproduces the gate, both reports and the bundles byte for byte. Evidence in
+  [release-readiness.md](ledgers/release-readiness.md).
 
 ## Next unit
 
-No unit of core work remains: core Phases 0–12 are complete. Optional and deferred work is
-listed in [plan §6](corpus-completion-plan.md#6-optional-and-deferred-work); take it on only
-when a consumer needs it.
+No unit of core work remains: core Phases 0–12 are complete, and so is release readiness
+(plan §7). Optional and deferred work is listed in
+[plan §6](corpus-completion-plan.md#6-optional-and-deferred-work), each item with a GitHub issue
+(#40, #41, #43–#47); take it on only when a consumer needs it or triage picks it. Open source
+uncertainties are not units of work; see
+[plan §6a](corpus-completion-plan.md#6a-remaining-source-uncertainties).
 
 Open carry-overs:
 
 - `procedure.sanity_recovery` (frozen) has no per-stay field, so the changelog #83 once-per-stay
   limit on `character.sanity.inn_recovery` is recorded but not enforced
-  (`issue.sanity.inn_recovery_stay_limit`).
+  (`issue.sanity.inn_recovery_stay_limit`, #40).
 - `table.guild.alchemist_availability` merges the Alchemists' Guild's two printed tables because
   46 frozen `part.*` / `ingredient.*` entities cite its rows; split it when those are next
-  reviewed (`issue.guild.alchemist_availability_merged_tables`).
+  reviewed (`issue.guild.alchemist_availability_merged_tables`, #41).
 
 ## Evidence ledgers
 
@@ -226,6 +233,7 @@ the "Current position" and "Next unit" sections above. Do not keep a running log
 | Phase 9: uncertainty audit                     | [phase-9-uncertainty-audit.md](ledgers/phase-9-uncertainty-audit.md)                         |
 | Phase 11: deterministic compilation            | [phase-11-deterministic-compilation.md](ledgers/phase-11-deterministic-compilation.md)       |
 | Phase 12: retrieval corpus                     | [phase-12-retrieval-corpus.md](ledgers/phase-12-retrieval-corpus.md)                         |
+| Release readiness (plan §7)                    | [release-readiness.md](ledgers/release-readiness.md)                                         |
 
 The ledgers record extraction, not independent review. Their historical gate counts are
 point-in-time and are not updated. Acceptance fixtures and `corpus/source-map/coverage.yaml`

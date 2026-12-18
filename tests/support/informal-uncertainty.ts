@@ -96,7 +96,11 @@ export const families = {
   },
   'ledger-phases': {
     kind: 'ledger',
-    files: ['docs/ledgers/phase-*.md', 'docs/ledgers/package-a-completion-inventory.md'],
+    files: [
+      'docs/ledgers/phase-*.md',
+      'docs/ledgers/package-a-completion-inventory.md',
+      'docs/ledgers/release-readiness.md',
+    ],
   },
   'ledger-quest': {
     kind: 'ledger',

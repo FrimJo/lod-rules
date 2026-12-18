@@ -21,31 +21,38 @@ rulebook ambiguities.
 or agent from the extractor, with recorded evidence. Preserve existing work and IDs; do not
 commit unless requested. Optional work is listed in [§6](#6-optional-and-deferred-work).
 
+**Release readiness (19 December 2026, issue #39):** the plan is complete. Core Phases 0–12
+are done, the corpus builds byte-identically and reproduces in a clean checkout (evidence in the
+[release-readiness ledger](ledgers/release-readiness.md)). What is left is of two kinds, kept
+apart below: optional and deferred work ([§6](#6-optional-and-deferred-work)), and genuine
+source uncertainties that stay open by design ([§6a](#6a-remaining-source-uncertainties)).
+
 This file holds the plan and a single dated status snapshot; it is not a session log.
 Per-unit evidence and historical gate counts live in the [evidence ledgers](ledgers/); the
 current position and next unit are in [extraction-checkpoint.md](extraction-checkpoint.md).
 
-## 2. Status — 24 November 2026
+## 2. Status — 19 December 2026
 
-| Measure                              | Value                                                                                               |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Canonical files (`npm run validate`) | 563, passing                                                                                        |
-| Tests (`npm test`)                   | 5,010 passing, 2 optional provider tests skipped                                                    |
-| Sections extracted / reviewed        | 677 / 677 independently reviewed (100%); 38 compatibility redirects excluded                        |
-| Unfinished non-quest sections        | 0 (`npm run report:chapters -- --include-quests`); Steps 2 and 3 are closed                         |
-| Procedures / state machines          | 125 / 2                                                                                             |
-| Review records                       | 343: 295 unresolved, 48 resolved (most by published designer rulings)                               |
-| Independent review records           | 239 under `review/independent/`; each of the 53 units' governing record is fresh and passing        |
-| Package F manifest                   | `accepted`: 41 implemented, 10 covered by another model, 1 nonprocedural, 43 catalogue scope        |
-| Exit checklists                      | Phases 0–6, Phase 9, Phase 11 and Phase 12 `accepted` (`tests/fixtures/acceptance/`)                |
-| Phase 11 build                       | Done: `build:corpus` writes 17 JSON bundles and a manifest ([contract](corpus-bundles.md))          |
-| Phase 12 retrieval                   | Done: 62-case acceptance suite, review status, conflict notices ([§5](#phase-12--retrieval-corpus)) |
+| Measure                              | Value                                                                                                             |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Canonical files (`npm run validate`) | 563, passing                                                                                                      |
+| Tests (`npm test`)                   | 5,110 passing, 2 optional provider tests skipped                                                                  |
+| Sections extracted / reviewed        | 677 / 677 independently reviewed (100%); 38 compatibility redirects excluded                                      |
+| Unfinished non-quest sections        | 0 (`npm run report:chapters -- --include-quests`); Steps 2 and 3 are closed                                       |
+| Procedures / state machines          | 125 / 2                                                                                                           |
+| Review records                       | 344: 296 unresolved, 48 resolved (most by published designer rulings)                                             |
+| Independent review records           | 242 under `review/independent/`; each unit's governing record is fresh and passing                                |
+| Package F manifest                   | `accepted`: 41 implemented, 10 covered by another model, 1 nonprocedural, 43 catalogue scope                      |
+| Exit checklists                      | Phases 0–6, Phase 9, Phase 11 and Phase 12 `accepted` (`tests/fixtures/acceptance/`)                              |
+| Phase 11 build                       | Done: `build:corpus` writes 17 JSON bundles and a manifest ([contract](corpus-bundles.md))                        |
+| Phase 12 retrieval                   | Done: 62-case acceptance suite, review status, conflict notices ([§5](#phase-12--retrieval-corpus))               |
+| Release readiness (§7)               | Done: repeat builds byte-identical; clean checkout on Node 24 reproduces ([ledger](ledgers/release-readiness.md)) |
 
 Live progress lives in the generated [coverage report](coverage-report.md) and the
 [Package F acceptance manifest](../tests/fixtures/acceptance/package-f.json). Update this table
 when a step below closes, not after every unit.
 
-**Done within documented scope:** Phases 0–3; Phase 4 core mechanics; Phase 5 Batches 1–7
+**Completed core phases (within documented scope):** Phases 0–3; Phase 4 core mechanics; Phase 5 Batches 1–7
 (catalogues, including all quest, personal-quest and estate catalogue records); Phase 6
 Batches 1–7 (Packages A–F); Step 2 (every core chapter, appendices, front and back matter, reconciled
 and independently reviewed); Step 3 (Quest Book I, Backgrounds and the Grieving Mother side quest at
@@ -55,8 +62,9 @@ backed by fresh evidence, and every informal note that states a doubt inventorie
 `review/`, 24 November); Phase 11 (validated, reproducible JSON bundles that retrieval reads,
 24 November); Phase 12 (retrieval corpus: acceptance suite, review status, conflict and
 unavailable-source notices, reviewed labels, 25 November; known caveats in the
-[Phase 12 ledger](ledgers/phase-12-retrieval-corpus.md#known-caveats)). Core Phases 0–12 are
-done; the open carry-overs stay named in the [checkpoint](extraction-checkpoint.md#next-unit). Published designer rulings are applied per the
+[Phase 12 ledger](ledgers/phase-12-retrieval-corpus.md#known-caveats)); release readiness (§7,
+19 December). Core Phases 0–12 are done; the open carry-overs are tracked as issues in
+[§6](#6-optional-and-deferred-work). Published designer rulings are applied per the
 [extraction guide](extraction-guide.md).
 
 ### Why the order changed
@@ -334,19 +342,52 @@ under `clients/` and outside the root gate.
 
 ## 6. Optional and deferred work
 
-These are not needed to complete the corpus. Do them only when a consumer needs them.
+These are not needed to complete the corpus. Do them only when a consumer needs them. Each has
+a GitHub issue; triage decides whether and when.
 
-- **Per-quest ordered lifecycles** for the Quest Book I and personal-quest rows closed as
+Corpus carry-overs (each changes frozen, reviewed records, so it needs a fresh independent
+re-review):
+
+- **Once-per-stay limit on inn Sanity recovery** (#40). Changelog #83 limits
+  `character.sanity.inn_recovery` to once per stay; `procedure.sanity_recovery` has no per-stay
+  field, so the limit is recorded but not enforced (`issue.sanity.inn_recovery_stay_limit`).
+- **Split the merged Alchemists' Guild availability tables** (#41).
+  `table.guild.alchemist_availability` merges two printed tables because 46 `part.*` /
+  `ingredient.*` entities cite its rows (`issue.guild.alchemist_availability_merged_tables`).
+- **Optional marking for Simplified Alchemy and the Bleeding-out Advanced Rule** (#43, a
+  decision for a human). The book never calls them optional, so retrieval does not label them
+  so (Phase 12 caveat).
+
+Extensions:
+
+- **Per-quest ordered lifecycles** (#44) for the Quest Book I and personal-quest rows closed as
   `catalogue_scope` in Step 1. The seven quests already modelled (First Blood, Returning the
   Relic, Slaying the Fiend, Closing the Portal, Retrieving the Family Heirloom, Stopping the
   Necromancer, Tomb Raiders) and the shared quest procedures stay as they are. Take on more only when a
   consumer, such as the helper app, needs ordered state for a specific quest, and keep each to
   its source heading.
-- **SQLite output** from Phase 11. Add it if a consumer needs indexed queries; retrieval works
-  without it.
-- **Vector indexing** for retrieval.
-- **Semantic-provider calibration** and production-provider selection
-  ([semantic-decisions.md](semantic-decisions.md)). This includes the Laya/Jev union in `ask`.
+- **SQLite output** from Phase 11 (#45). Add it if a consumer needs indexed queries; retrieval
+  works without it.
+- **Vector indexing** for retrieval (#46).
+- **Semantic-provider calibration** and production-provider selection (#47,
+  [semantic-decisions.md](semantic-decisions.md)). This includes the Laya/Jev union in `ask`.
+
+## 6a. Remaining source uncertainties
+
+These are not work items. They are places where the rulebook itself is ambiguous, contradicts
+itself, leaves something undefined or likely misprints, and the corpus records that instead of
+guessing. They stay open after release; a published designer ruling may resolve one (see the
+[extraction guide](extraction-guide.md)).
+
+On 19 December 2026 `review/ambiguities.yaml` holds 344 issues: 48 resolved and 296 unresolved
+(163 `ambiguity`, 47 `conflicting`, 76 `rulebook_undefined`, 10 `possible_typo`). Examples:
+`issue.dungeon.darkness_undefined`, `issue.embarking.first_quest_settlement_travel`. Two
+unresolved issues are modelling gaps rather than source doubts and are tracked by #40
+(`issue.sanity.inn_recovery_stay_limit`) and #41
+(`issue.guild.alchemist_availability_merged_tables`). The six books the rulebook cites but
+the source set lacks (Bestiary, Charts Compendium, Quest Book II, Companions' Compendium, False
+Prophet, Dark Pyramid) stay `not_present`; records that depend on them say so. Query issues with
+`npm run retrieve -- search <words> --kind issue` or `npm run retrieve -- issues <id>`.
 
 ## 7. Shared gates and final closure
 
@@ -369,7 +410,8 @@ Constraints carried over from Package F:
 - Add schema capabilities only when a demonstrated source requirement cannot fit the existing
   model; update types, validators and fixtures together.
 
-For final release readiness:
+For final release readiness (done 19 December 2026, issue #39; evidence in the
+[release-readiness ledger](ledgers/release-readiness.md)):
 
 - Run the complete validation, example, review-evidence and coverage checks.
 - Build twice from identical inputs and compare artifacts.
