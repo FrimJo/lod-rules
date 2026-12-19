@@ -348,9 +348,10 @@ a GitHub issue; triage decides whether and when.
 Corpus carry-overs (each changes frozen, reviewed records, so it needs a fresh independent
 re-review):
 
-- **Once-per-stay limit on inn Sanity recovery** (#40). Changelog #83 limits
-  `character.sanity.inn_recovery` to once per stay; `procedure.sanity_recovery` has no per-stay
-  field, so the limit is recorded but not enforced (`issue.sanity.inn_recovery_stay_limit`).
+- **Once-per-stay limit on inn Sanity recovery** (#40): done 19 December.
+  `procedure.sanity_recovery` enforces changelog #83 with hero visit state keyed by between-quest
+  interval and settlement, resolving `issue.sanity.inn_recovery_stay_limit`
+  ([Phase 12 ledger](ledgers/phase-12-retrieval-corpus.md#once-per-stay-inn-recovery--40)).
 - **Split the merged Alchemists' Guild availability tables** (#41).
   `table.guild.alchemist_availability` merges two printed tables because 46 `part.*` /
   `ingredient.*` entities cite its rows (`issue.guild.alchemist_availability_merged_tables`).
@@ -380,12 +381,12 @@ itself, leaves something undefined or likely misprints, and the corpus records t
 guessing. They stay open after release; a published designer ruling may resolve one (see the
 [extraction guide](extraction-guide.md)).
 
-On 19 December 2026 `review/ambiguities.yaml` holds 344 issues: 48 resolved and 296 unresolved
-(163 `ambiguity`, 47 `conflicting`, 76 `rulebook_undefined`, 10 `possible_typo`). Examples:
-`issue.dungeon.darkness_undefined`, `issue.embarking.first_quest_settlement_travel`. Two
-unresolved issues are modelling gaps rather than source doubts and are tracked by #40
-(`issue.sanity.inn_recovery_stay_limit`) and #41
-(`issue.guild.alchemist_availability_merged_tables`). The six books the rulebook cites but
+On 19 December 2026 `review/ambiguities.yaml` holds 344 issues: 49 resolved and 295 unresolved
+(163 `ambiguity`, 47 `conflicting`, 75 `rulebook_undefined`, 10 `possible_typo`). Examples:
+`issue.dungeon.darkness_undefined`, `issue.embarking.first_quest_settlement_travel`. One
+unresolved issue is a modelling gap rather than a source doubt and is tracked by #41
+(`issue.guild.alchemist_availability_merged_tables`); #40 resolved the other,
+`issue.sanity.inn_recovery_stay_limit`. The six books the rulebook cites but
 the source set lacks (Bestiary, Charts Compendium, Quest Book II, Companions' Compendium, False
 Prophet, Dark Pyramid) stay `not_present`; records that depend on them say so. Query issues with
 `npm run retrieve -- search <words> --kind issue` or `npm run retrieve -- issues <id>`.
