@@ -13,7 +13,8 @@ corpus defect.
 
 ## Acceptance suite — #32, #34
 
-`tests/fixtures/retrieval-acceptance.json` holds 62 cases, run by
+`tests/fixtures/retrieval-acceptance.json` holds 64 cases (62 at phase close; #43 added two
+`optional_rules` cases), run by
 `tests/retrieve/acceptance.test.ts` through `Retrieval` and `runRetrievalTool` over the corpus
 compiled from the bundles. It replaced the 14 hard-coded top-ten queries and alias lookups.
 The default result limit is 10 (`DEFAULT_RESULT_LIMIT`); a case may tighten it, never loosen
@@ -27,7 +28,7 @@ it. Every category has at least the 5 cases `CATEGORY_MINIMUMS` requires.
 | `quest_local_exceptions`    |    10 |
 | `missing_external_material` |     6 |
 | `service_eligibility`       |     6 |
-| `optional_rules`            |     6 |
+| `optional_rules`            |     8 |
 | `conflicting_passages`      |     7 |
 
 The checker rejects an unknown category, a duplicate id, an expected id that is not in the
@@ -91,7 +92,8 @@ method and the corrections are in [ask-quality-evaluation.md](../ask-quality-eva
   "Advanced Rule", never "optional", and `lod_get` shows that wording in `context`. The
   `optional_rules` cases do not exercise them. Retrieval does not relabel them "optional",
   because that would collapse the book's terms. Marking them would need a canonical
-  `optional_system` decision through the extraction workflow.
+  `optional_system` decision through the extraction workflow. **Closed by #43 (19 December
+  2026):** see [Optional marking](#optional-marking--43).
 - **Labels still missed.** One corrected ask case is missed by every configuration:
   `claustrophobic_wizard_corridor` needs the casting procedure (`procedure.hero_spell_casting`),
   and reaching it requires the judgment that casting is an Arcane Arts skill check. Lexical
@@ -106,6 +108,36 @@ method and the corrections are in [ask-quality-evaluation.md](../ask-quality-eva
   held-out) moved from 78/85/78 to 83/87/81 for lexical and from 86/91/84 to 90/94/86 for Jev +
   lexical, with no case regressing; Jev alone is unchanged. Mean evidence rose by about 1.2
   records (Jev + lexical 10.5 → 11.7 on development).
+
+## Optional marking — #43
+
+19 December 2026. The owner decided on #43 to give both book-variant rule sets a canonical
+`optional_system` whose value keeps the book's wording
+([ADR 0002](../adr/0002-optional-system-names-book-variants.md)). Both PDF pages were rendered
+and read: PDF 76 (printed 74), the "Simplified Alchemy" box, "you can instead use these
+simplified rules"; PDF 122 (printed 120), "Advanced Rule" under "Bleeding out", "you can apply
+a time limitation for bleeding out".
+
+- `schemas/rule.schema.json` and the `Rule` type gain `simplified_alchemy` and
+  `bleeding_out_advanced_rule`.
+- `optional_system: simplified_alchemy` on `character.alchemy.simplified.weak`, `.standard`,
+  `.supreme` and `.experience` (every rule in `section.alchemy.simplified`);
+  `optional_system: bleeding_out_advanced_rule` on `character.hit_points.bleeding_time` (the
+  only rule in `section.combat.bleeding_out.advanced_rule`). Names, `source_text`, sections and
+  effects are unchanged; nothing is relabelled "optional".
+- Two `optional_rules` acceptance cases: `optional_rules.simplified_alchemy` and
+  `optional_rules.bleeding_out_advanced_rule` (64 cases, `optional_rules` 8).
+- Re-reviews: the change staled `review.alchemy_core.4` and `review.combat_damage.4`. One fresh
+  `corpus-reviewer` (Claude Opus 5.5) each, with the previous record's scope.
+  `review.alchemy_core.5` passed. `review.combat_damage.5` confirmed the marking but failed on
+  three texts that still called the Advanced Rule "optional": `procedure.bleeding_out` (step
+  `expired` and field `timer_processed`), the name of
+  `test.character.hit_points.bleeding_time.optional` (id kept) and the
+  `section.combat.bleeding_out.advanced_rule` coverage note. They now say "Advanced Rule", and
+  the `section.alchemy.simplified` coverage note says "Simplified Alchemy" instead of "optional
+  rule". `review.combat_damage.6` passed with those three corrections verified and
+  `review.alchemy_core.6` passed; neither proposed an issue. The section kind `optional_rule`
+  and the field name `optional_system` are corpus vocabulary and stay.
 
 ## Carry-overs
 

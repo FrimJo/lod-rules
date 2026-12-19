@@ -113,10 +113,10 @@ compiled from the bundles, so adding a case is a data change.
 - **Optional rules.** Every `optional_rules` case sets `expect_optional`: each expected record's
   `lod_get` names its `optional_system`, or its title or section says "optional".
   The Simplified Alchemy rules (PDF p. 76) and the Bleeding-out Advanced Rule (PDF p. 122)
-  are not covered: the book calls them "simplified rules" you "can instead use" and an
-  "Advanced Rule", never "optional", and `lod_get` already shows that wording in `context`.
-  Retrieval does not relabel them, since that would collapse the book's terms; see the
-  [Phase 12 ledger](ledgers/phase-12-retrieval-corpus.md#known-caveats).
+  are covered through their canonical `optional_system` (`simplified_alchemy`,
+  `bleeding_out_advanced_rule`). The book calls them "simplified rules" you "can instead use"
+  and an "Advanced Rule", never "optional", so retrieval never relabels their text; see
+  [ADR 0002](adr/0002-optional-system-names-book-variants.md).
 - **Tables.** For every table record, `lod_get` returns the bundled table's columns, rows (id,
   source row, kind, cells) and footnotes unchanged, and every table search hit carries that
   table's id with a snippet cut from its printed cells.

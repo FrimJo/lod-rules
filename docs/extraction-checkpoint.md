@@ -190,13 +190,18 @@ agent context; do not copy it into [AGENTS.md](../AGENTS.md).
   `main`, repeat builds are byte-identical, and a fresh clone on the CI toolchain (Node 24,
   `npm ci`) reproduces the gate, both reports and the bundles byte for byte. Evidence in
   [release-readiness.md](ledgers/release-readiness.md).
+- Optional marking (19 December, issue #43): Simplified Alchemy and the Bleeding-out Advanced
+  Rule carry a canonical `optional_system` in the book's wording (`simplified_alchemy`,
+  `bleeding_out_advanced_rule`; [ADR 0002](adr/0002-optional-system-names-book-variants.md)),
+  re-reviewed and covered by two new `optional_rules` acceptance cases. Evidence in
+  [phase-12-retrieval-corpus.md](ledgers/phase-12-retrieval-corpus.md#optional-marking--43).
 
 ## Next unit
 
 No unit of core work remains: core Phases 0–12 are complete, and so is release readiness
 (plan §7). Optional and deferred work is listed in
 [plan §6](corpus-completion-plan.md#6-optional-and-deferred-work), each item with a GitHub issue
-(#40, #41, #43–#47); take it on only when a consumer needs it or triage picks it. Open source
+(#40, #41, #44–#47); take it on only when a consumer needs it or triage picks it. Open source
 uncertainties are not units of work; see
 [plan §6a](corpus-completion-plan.md#6a-remaining-source-uncertainties).
 

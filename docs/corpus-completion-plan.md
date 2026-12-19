@@ -36,16 +36,16 @@ current position and next unit are in [extraction-checkpoint.md](extraction-chec
 | Measure                              | Value                                                                                                             |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Canonical files (`npm run validate`) | 563, passing                                                                                                      |
-| Tests (`npm test`)                   | 5,110 passing, 2 optional provider tests skipped                                                                  |
+| Tests (`npm test`)                   | 5,116 passing, 2 optional provider tests skipped                                                                  |
 | Sections extracted / reviewed        | 677 / 677 independently reviewed (100%); 38 compatibility redirects excluded                                      |
 | Unfinished non-quest sections        | 0 (`npm run report:chapters -- --include-quests`); Steps 2 and 3 are closed                                       |
 | Procedures / state machines          | 125 / 2                                                                                                           |
 | Review records                       | 344: 296 unresolved, 48 resolved (most by published designer rulings)                                             |
-| Independent review records           | 242 under `review/independent/`; each unit's governing record is fresh and passing                                |
+| Independent review records           | 246 under `review/independent/`; each unit's governing record is fresh and passing                                |
 | Package F manifest                   | `accepted`: 41 implemented, 10 covered by another model, 1 nonprocedural, 43 catalogue scope                      |
 | Exit checklists                      | Phases 0–6, Phase 9, Phase 11 and Phase 12 `accepted` (`tests/fixtures/acceptance/`)                              |
 | Phase 11 build                       | Done: `build:corpus` writes 17 JSON bundles and a manifest ([contract](corpus-bundles.md))                        |
-| Phase 12 retrieval                   | Done: 62-case acceptance suite, review status, conflict notices ([§5](#phase-12--retrieval-corpus))               |
+| Phase 12 retrieval                   | Done: 64-case acceptance suite, review status, conflict notices ([§5](#phase-12--retrieval-corpus))               |
 | Release readiness (§7)               | Done: repeat builds byte-identical; clean checkout on Node 24 reproduces ([ledger](ledgers/release-readiness.md)) |
 
 Live progress lives in the generated [coverage report](coverage-report.md) and the
@@ -354,9 +354,10 @@ re-review):
 - **Split the merged Alchemists' Guild availability tables** (#41).
   `table.guild.alchemist_availability` merges two printed tables because 46 `part.*` /
   `ingredient.*` entities cite its rows (`issue.guild.alchemist_availability_merged_tables`).
-- **Optional marking for Simplified Alchemy and the Bleeding-out Advanced Rule** (#43, a
-  decision for a human). The book never calls them optional, so retrieval does not label them
-  so (Phase 12 caveat).
+- **Optional marking for Simplified Alchemy and the Bleeding-out Advanced Rule** (#43): done
+  19 December; both carry a canonical `optional_system` in the book's wording
+  ([ADR 0002](adr/0002-optional-system-names-book-variants.md),
+  [Phase 12 ledger](ledgers/phase-12-retrieval-corpus.md#optional-marking--43)).
 
 Extensions:
 
