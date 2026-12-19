@@ -83,6 +83,11 @@ const expectedBundles: Record<string, Expected> = {
     records: (data) => (data as { sections: unknown[] }).sections,
     key: id,
   },
+  'table-redirects.json': {
+    paths: file('corpus/source-map/table-redirects.yaml'),
+    records: asList,
+    key: id,
+  },
   'rules.json': { paths: tree('corpus/rules'), records: asList, key: id },
   'entities.json': { paths: tree('corpus/entities'), records: asList, key: id },
   'tables.json': { paths: tree('corpus/tables'), records: asList, key: id },
@@ -214,9 +219,10 @@ describe('a successful corpus build', () => {
       status: string;
     }>;
     const status = (id: string) => issues.find((issue) => issue.id === id)?.status;
-    // The Phase 11 carry-overs into Phase 12 (spec #24) are compiled as they are; #40 resolved one.
+    // The Phase 11 carry-overs into Phase 12 (spec #24) are compiled as they are; #40 and #41
+    // resolved them.
     expect(status('issue.sanity.inn_recovery_stay_limit')).toBe('resolved');
-    expect(status('issue.guild.alchemist_availability_merged_tables')).toBe('unresolved');
+    expect(status('issue.guild.alchemist_availability_merged_tables')).toBe('resolved');
     const corpusText = Object.keys(expectedBundles)
       .map((name) => readFileSync(join(outDir, name), 'utf8'))
       .join('');

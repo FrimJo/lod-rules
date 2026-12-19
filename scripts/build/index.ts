@@ -98,6 +98,7 @@ const specs: BundleSpec[] = [
     key: (record) => String((record as { pdf_page: number }).pdf_page),
   },
   { file: 'coverage.json', schema: 'coverage', records: listUnder('sections'), key: byId },
+  idListBundle('table-redirects.json', 'tableRedirects'),
   idListBundle('rules.json', 'rules'),
   idListBundle('entities.json', 'entities'),
   idListBundle('tables.json', 'tables'),

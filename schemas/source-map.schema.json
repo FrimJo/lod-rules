@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lod-rules/schemas/source-map.schema.json",
   "title": "Source map",
-  "description": "Navigational model of the rulebook: sections, page numbering, and extraction coverage.",
+  "description": "Navigational model of the rulebook: sections, page numbering, extraction coverage, and compatibility redirects for retired table ids.",
   "$defs": {
     "sectionId": {
       "type": "string",
@@ -115,6 +115,49 @@
         },
         "notes": { "type": "string" }
       }
+    },
+    "tableId": {
+      "type": "string",
+      "pattern": "^table\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$"
+    },
+    "tableRedirect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "redirect_to", "rows", "notes"],
+      "description": "A retired table id kept so old references still resolve. It names the canonical tables that replaced it and maps every one of its old row ids to a row of one of them; it carries no extraction work of its own.",
+      "properties": {
+        "id": { "$ref": "#/$defs/tableId" },
+        "redirect_to": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/tableId" },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Canonical tables that replaced this id, in the order their rows were numbered under it."
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "table_id", "row_id"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The row id under the retired table."
+              },
+              "table_id": { "$ref": "#/$defs/tableId" },
+              "row_id": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tableRedirects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tableRedirect" }
     },
     "sections": {
       "type": "array",

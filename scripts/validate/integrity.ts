@@ -24,6 +24,14 @@ export interface Section {
   notes?: string;
 }
 
+/** A retired table id; see corpus/source-map/table-redirects.yaml. */
+export interface TableRedirect {
+  id: string;
+  redirect_to: string[];
+  rows: Array<{ id: string; table_id: string; row_id: string }>;
+  notes: string;
+}
+
 export interface Page {
   pdf_page: number;
   printed_page?: number | null;

@@ -117,7 +117,10 @@ export const RETRIEVAL_TOOLS: ToolDefinition[] = [
       '(table columns and rows, effects, conditions, steps, stats). conflicts_with lists ' +
       'passages that contradict this one (the record itself when it contradicts itself): read ' +
       'both passages and present the conflict instead of choosing one. rulings cites a ' +
-      'published designer ruling that settles such a contradiction; follow the ruling.',
+      'published designer ruling that settles such a contradiction; follow the ruling. An id ' +
+      'retired when a table was split returns retired: true, replaced_by (the tables that ' +
+      'replaced it) and rows (each old row id with its new table and row); call lod_get on a ' +
+      'replacement.',
     input_schema: {
       type: 'object',
       properties: { id },
@@ -283,9 +286,33 @@ function withoutBookkeeping(value: unknown): unknown {
   );
 }
 
+/**
+ * A retired table id is not a record: it may map onto several tables, so it is never merged into
+ * one. The result names each replacement and where each old row now lives.
+ */
+function retiredTable(retrieval: Retrieval, recordId: string): unknown {
+  const redirect = retrieval.redirect(recordId);
+  if (!redirect) return null;
+  return {
+    found: false,
+    id: recordId,
+    retired: true,
+    replaced_by: redirect.redirect_to.map((tableId) => ({
+      id: tableId,
+      title: retrieval.document(tableId)?.title ?? tableId,
+    })),
+    rows: redirect.rows.map(({ id: rowId, table_id, row_id }) => ({ id: rowId, table_id, row_id })),
+    hint:
+      'This table id was retired when its table was split. Call lod_get on the ids in ' +
+      'replaced_by; rows maps each old row id to its table and row there.',
+  };
+}
+
 function rulebookRecord(retrieval: Retrieval, recordId: string): unknown {
   const found = retrieval.get(recordId);
   if (!found || found.document.kind === 'issue') {
+    const retired = found ? null : retiredTable(retrieval, recordId);
+    if (retired) return retired;
     return {
       found: false,
       id: recordId,

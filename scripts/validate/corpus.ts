@@ -19,6 +19,7 @@ import {
   type Term,
   type Alias,
   type Issue,
+  type TableRedirect,
 } from './integrity.ts';
 
 export interface ValidationResult {
@@ -156,6 +157,7 @@ export function validateCorpus(root = repoRoot): ValidationResult {
         issues: loaded.get('issues') as Issue[],
         documents: manifest.documents,
         externalIds: sourceMap.externalSourceIds,
+        tableRedirects: loaded.get('tableRedirects') as TableRedirect[],
       }),
     );
     errors.push(

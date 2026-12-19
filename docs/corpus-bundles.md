@@ -45,28 +45,34 @@ multi-file classes grouped by chapter), so no bundle re-sorts by id. `files` map
 record's key to the YAML file it came from. It sits beside the records, so the records stay
 exactly as authored. The key is `id`, except where noted.
 
-| File                       | Records                                         | From                               |
-| -------------------------- | ----------------------------------------------- | ---------------------------------- |
-| `source-documents.json`    | Source documents (rulebook, official rulings)   | `source/manifest.yaml` `documents` |
-| `external-sources.json`    | Books the rulebook cites, with their status     | `source/manifest.yaml`             |
-| `terms.json`               | Glossary terms                                  | `corpus/glossary/terms.yaml`       |
-| `aliases.json`             | Aliases; keyed by `form`                        | `corpus/glossary/aliases.yaml`     |
-| `sections.json`            | Section map nodes, including redirects          | `corpus/source-map/sections.yaml`  |
-| `pages.json`               | PDF-to-printed page labels; keyed by `pdf_page` | `corpus/source-map/pages.yaml`     |
-| `coverage.json`            | Coverage rows, one per section                  | `corpus/source-map/coverage.yaml`  |
-| `rules.json`               | Rules                                           | `corpus/rules/`                    |
-| `entities.json`            | Entities                                        | `corpus/entities/`                 |
-| `tables.json`              | Tables, with every row and footnote             | `corpus/tables/`                   |
-| `procedures.json`          | Procedures                                      | `corpus/procedures/`               |
-| `state-machines.json`      | State machines                                  | `corpus/state-machines/`           |
-| `edges.json`               | Canonical graph edges and summaries             | `corpus/graph/`                    |
-| `issues.json`              | Review issues, any status                       | `review/ambiguities.yaml`          |
-| `independent-reviews.json` | Independent review records                      | `review/independent/`              |
-| `test-cases.json`          | Worked-example test cases                       | `tests/examples/`                  |
-| `graph.json`               | The derived dependency graph                    | the bundles above                  |
-| `manifest.json`            | What was built from what                        | the build                          |
+| File                       | Records                                         | From                                     |
+| -------------------------- | ----------------------------------------------- | ---------------------------------------- |
+| `source-documents.json`    | Source documents (rulebook, official rulings)   | `source/manifest.yaml` `documents`       |
+| `external-sources.json`    | Books the rulebook cites, with their status     | `source/manifest.yaml`                   |
+| `terms.json`               | Glossary terms                                  | `corpus/glossary/terms.yaml`             |
+| `aliases.json`             | Aliases; keyed by `form`                        | `corpus/glossary/aliases.yaml`           |
+| `sections.json`            | Section map nodes, including redirects          | `corpus/source-map/sections.yaml`        |
+| `pages.json`               | PDF-to-printed page labels; keyed by `pdf_page` | `corpus/source-map/pages.yaml`           |
+| `coverage.json`            | Coverage rows, one per section                  | `corpus/source-map/coverage.yaml`        |
+| `table-redirects.json`     | Retired table ids and their old-row mapping     | `corpus/source-map/table-redirects.yaml` |
+| `rules.json`               | Rules                                           | `corpus/rules/`                          |
+| `entities.json`            | Entities                                        | `corpus/entities/`                       |
+| `tables.json`              | Tables, with every row and footnote             | `corpus/tables/`                         |
+| `procedures.json`          | Procedures                                      | `corpus/procedures/`                     |
+| `state-machines.json`      | State machines                                  | `corpus/state-machines/`                 |
+| `edges.json`               | Canonical graph edges and summaries             | `corpus/graph/`                          |
+| `issues.json`              | Review issues, any status                       | `review/ambiguities.yaml`                |
+| `independent-reviews.json` | Independent review records                      | `review/independent/`                    |
+| `test-cases.json`          | Worked-example test cases                       | `tests/examples/`                        |
+| `graph.json`               | The derived dependency graph                    | the bundles above                        |
+| `manifest.json`            | What was built from what                        | the build                                |
 
 `external-sources.json` reads the `external_sources` list of the source manifest.
+
+`table-redirects.json` keeps retired table ids: each record names the tables that replaced it
+(`redirect_to`) and maps every old row id to a `table_id` and `row_id` in one of them. No other
+bundle cites a redirected id. Retrieval indexes them so `lod_get` on a retired id answers with
+its replacements and row map instead of a bare miss ([retrieval](retrieval.md#retired-table-ids)).
 
 `graph.json` is `{ categories, nodes, edges }`, exactly as `scripts/graph/` derives it from the
 compiled class bundles: nodes (`id`, `kind`, `title`, `not_present` for absent books), then

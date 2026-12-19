@@ -37,7 +37,7 @@ current position and next unit are in [extraction-checkpoint.md](extraction-chec
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Canonical files (`npm run validate`) | 563, passing                                                                                                      |
 | Tests (`npm test`)                   | 5,116 passing, 2 optional provider tests skipped                                                                  |
-| Sections extracted / reviewed        | 677 / 677 independently reviewed (100%); 38 compatibility redirects excluded                                      |
+| Sections extracted / reviewed        | 678 / 678 independently reviewed (100%); 38 compatibility redirects excluded                                      |
 | Unfinished non-quest sections        | 0 (`npm run report:chapters -- --include-quests`); Steps 2 and 3 are closed                                       |
 | Procedures / state machines          | 125 / 2                                                                                                           |
 | Review records                       | 344: 296 unresolved, 48 resolved (most by published designer rulings)                                             |
@@ -352,9 +352,11 @@ re-review):
   `procedure.sanity_recovery` enforces changelog #83 with hero visit state keyed by between-quest
   interval and settlement, resolving `issue.sanity.inn_recovery_stay_limit`
   ([Phase 12 ledger](ledgers/phase-12-retrieval-corpus.md#once-per-stay-inn-recovery--40)).
-- **Split the merged Alchemists' Guild availability tables** (#41).
-  `table.guild.alchemist_availability` merges two printed tables because 46 `part.*` /
-  `ingredient.*` entities cite its rows (`issue.guild.alchemist_availability_merged_tables`).
+- **Split the merged Alchemists' Guild availability tables** (#41): done 19 December.
+  `table.guild.alchemist_part_availability` and `table.guild.alchemist_ingredient_availability`
+  replace the merged `table.guild.alchemist_availability`, which stays as a table compatibility
+  redirect; `issue.guild.alchemist_availability_merged_tables` is resolved
+  ([Phase 12 ledger](ledgers/phase-12-retrieval-corpus.md#alchemists-guild-table-split--41)).
 - **Optional marking for Simplified Alchemy and the Bleeding-out Advanced Rule** (#43): done
   19 December; both carry a canonical `optional_system` in the book's wording
   ([ADR 0002](adr/0002-optional-system-names-book-variants.md),
@@ -381,12 +383,12 @@ itself, leaves something undefined or likely misprints, and the corpus records t
 guessing. They stay open after release; a published designer ruling may resolve one (see the
 [extraction guide](extraction-guide.md)).
 
-On 19 December 2026 `review/ambiguities.yaml` holds 344 issues: 49 resolved and 295 unresolved
-(163 `ambiguity`, 47 `conflicting`, 75 `rulebook_undefined`, 10 `possible_typo`). Examples:
-`issue.dungeon.darkness_undefined`, `issue.embarking.first_quest_settlement_travel`. One
-unresolved issue is a modelling gap rather than a source doubt and is tracked by #41
-(`issue.guild.alchemist_availability_merged_tables`); #40 resolved the other,
-`issue.sanity.inn_recovery_stay_limit`. The six books the rulebook cites but
+On 19 December 2026 `review/ambiguities.yaml` holds 344 issues: 50 resolved and 294 unresolved
+(162 `ambiguity`, 47 `conflicting`, 75 `rulebook_undefined`, 10 `possible_typo`). Examples:
+`issue.dungeon.darkness_undefined`, `issue.embarking.first_quest_settlement_travel`. The two
+issues that were modelling gaps rather than source doubts are resolved:
+`issue.sanity.inn_recovery_stay_limit` by #40 and
+`issue.guild.alchemist_availability_merged_tables` by #41. The six books the rulebook cites but
 the source set lacks (Bestiary, Charts Compendium, Quest Book II, Companions' Compendium, False
 Prophet, Dark Pyramid) stay `not_present`; records that depend on them say so. Query issues with
 `npm run retrieve -- search <words> --kind issue` or `npm run retrieve -- issues <id>`.

@@ -30,6 +30,7 @@ export const canonicalPaths = {
   sections: 'corpus/source-map/sections.yaml',
   pages: 'corpus/source-map/pages.yaml',
   coverage: 'corpus/source-map/coverage.yaml',
+  tableRedirects: 'corpus/source-map/table-redirects.yaml',
 } as const satisfies Partial<Record<SchemaName, string>>;
 
 const pilotRoots = {

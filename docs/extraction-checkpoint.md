@@ -183,7 +183,7 @@ agent context; do not copy it into [AGENTS.md](../AGENTS.md).
   [Phase 12 exit checklist](../tests/fixtures/acceptance/phase-12.json) is `accepted`. No
   canonical change; evidence and known caveats in
   [phase-12-retrieval-corpus.md](ledgers/phase-12-retrieval-corpus.md).
-- Coverage: see the generated [coverage report](coverage-report.md); 677 sections reviewed.
+- Coverage: see the generated [coverage report](coverage-report.md); 678 sections reviewed.
   Phase 10 is closed: Steps 2–3 carried it out and Step 3's exit is its exit. Core Phases 0–12
   are done.
 - Release readiness (plan §7) is closed (19 December, issue #39): the full gate passes on a clean
@@ -200,21 +200,25 @@ agent context; do not copy it into [AGENTS.md](../AGENTS.md).
   second inn recovery in the same stay, as changelog 2.21 entry 83 rules; a new stay after a
   quest allows it again. `issue.sanity.inn_recovery_stay_limit` is resolved. Evidence in
   [phase-12-retrieval-corpus.md](ledgers/phase-12-retrieval-corpus.md#once-per-stay-inn-recovery--40).
+- Alchemists' Guild availability tables split (19 December, issue #41): the merged
+  `table.guild.alchemist_availability` is now `table.guild.alchemist_part_availability`
+  (`section.alchemists_guild.table`) and `table.guild.alchemist_ingredient_availability` (new
+  `section.alchemists_guild.table_2`), as printed on PDF 154. The 50 part and ingredient row
+  citations are repointed; the old id is a table compatibility redirect in
+  `corpus/source-map/table-redirects.yaml`. `issue.guild.alchemist_availability_merged_tables`
+  is resolved. Evidence in
+  [phase-12-retrieval-corpus.md](ledgers/phase-12-retrieval-corpus.md#alchemists-guild-table-split--41).
 
 ## Next unit
 
 No unit of core work remains: core Phases 0–12 are complete, and so is release readiness
 (plan §7). Optional and deferred work is listed in
 [plan §6](corpus-completion-plan.md#6-optional-and-deferred-work), each item with a GitHub issue
-(#41, #44–#47); take it on only when a consumer needs it or triage picks it. Open source
+(#44–#47); take it on only when a consumer needs it or triage picks it. Open source
 uncertainties are not units of work; see
 [plan §6a](corpus-completion-plan.md#6a-remaining-source-uncertainties).
 
-Open carry-overs:
-
-- `table.guild.alchemist_availability` merges the Alchemists' Guild's two printed tables because
-  46 frozen `part.*` / `ingredient.*` entities cite its rows; split it when those are next
-  reviewed (`issue.guild.alchemist_availability_merged_tables`, #41).
+There are no open carry-overs: #40 and #41 resolved the last two.
 
 ## Evidence ledgers
 

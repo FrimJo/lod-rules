@@ -37,6 +37,7 @@ export function buildRetrievalArtifacts(root = repoRoot): RetrievalManifest {
     canonicalRecords(corpus),
     join(staging, 'retrieval.sqlite'),
     graphLinks(graph),
+    corpus.tableRedirects ?? [],
   ).close();
 
   const manifest: RetrievalManifest = {

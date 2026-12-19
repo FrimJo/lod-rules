@@ -91,6 +91,7 @@ describe('issue resolutions', () => {
       'issue.guild.wizards_identify_visitors',
       'issue.guild.staff_casting_scope',
       'issue.guild.human_body_parts',
+      'issue.guild.alchemist_availability_merged_tables',
       'issue.guild.barbed_ammunition_encumbrance',
       'issue.guild.rangers_health_column',
       'issue.equipment.bandage_uses',

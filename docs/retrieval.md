@@ -21,11 +21,11 @@ npm run retrieve -- build
 
 Output is JSON. `build` writes `generated/retrieval/`:
 
-| File                     | Content                                                                    |
-| ------------------------ | -------------------------------------------------------------------------- |
-| `search-documents.jsonl` | One search document per canonical record, sorted by id                     |
-| `retrieval.sqlite`       | FTS5 index, documents, full canonical records, aliases and typed relations |
-| `manifest.json`          | Format version, corpus fingerprint and JSONL checksum; no timestamps       |
+| File                     | Content                                                                 |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `search-documents.jsonl` | One search document per canonical record, sorted by id                  |
+| `retrieval.sqlite`       | FTS5 index, documents, canonical records, aliases, relations, redirects |
+| `manifest.json`          | Format version, corpus fingerprint and JSONL checksum; no timestamps    |
 
 Retrieval reads the compiled corpus bundles under `generated/corpus/`
 ([contract](corpus-bundles.md)), not the YAML. When
@@ -186,6 +186,26 @@ rephrase in rulebook vocabulary. Read a record before relying on it, and keep qu
 records inside their quest. A consumer that adds its own system prompt should keep it to
 rulebook use. Typical additions are citing PDF/printed pages, and saying when the rulebook
 does not define something or defers to a book that is not available.
+
+### Retired table ids
+
+Ids are stable join keys, so a table that is split or replaced keeps its old id as a
+compatibility redirect in `corpus/source-map/table-redirects.yaml` (bundled as
+`table-redirects.json`). Retrieval stores each redirect in the database's `redirects` table;
+`Retrieval.redirect(id)` returns it, and `Retrieval.get` still returns null for the old id.
+Through the tools:
+
+- **`lod_get`** on a retired id returns
+  `{ found: false, id, retired: true, replaced_by, rows, hint }`. `replaced_by` lists each
+  replacement table as `{ id, title }`; `rows` maps every old row id to its `table_id` and
+  `row_id` now, which also resolves a persisted row reference (old table id plus row id);
+  `hint` says to call `lod_get` on a replacement. An old id that maps onto two tables is never
+  merged into one record, so the result carries no `text` or `data`.
+- **`lod_resolve`** on a retired id returns every replacement table: it is an alias of each.
+
+For example, `table.guild.alchemist_availability` (#41) redirects to
+`table.guild.alchemist_part_availability` (old `row_1`–`row_30`, same row ids) and
+`table.guild.alchemist_ingredient_availability` (old `row_31`–`row_50`, now `row_1`–`row_20`).
 
 ### Conflicting passages
 

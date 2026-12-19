@@ -540,8 +540,17 @@ describe('rendered guild tables (PDF 152–154)', () => {
     ]);
     expect(byId('table.guild.fighters_equipment').rows[3]?.cells.dur?.type).toBe('blank');
   });
-  it('retains all part and ingredient availability cells and the expansion footnote', () => {
-    expect(matrix('table.guild.alchemist_availability')).toEqual([
+  it('keeps the two printed Alchemists’ Guild tables apart, as printed on PDF 154', () => {
+    const parts = byId('table.guild.alchemist_part_availability');
+    const ingredients = byId('table.guild.alchemist_ingredient_availability');
+    expect(parts.section_id).toBe('section.alchemists_guild.table');
+    expect(ingredients.section_id).toBe('section.alchemists_guild.table_2');
+    expect(parts.columns.map((column) => column.label)).toEqual(['Type', 'Avail']);
+    expect(ingredients.columns.map((column) => column.label)).toEqual([
+      'Ingredient',
+      'Availability',
+    ]);
+    expect(matrix('table.guild.alchemist_part_availability')).toEqual([
       ['Amphibian skin', '4'],
       ['Bat wings', '5'],
       ['Beast heart', '3'],
@@ -572,6 +581,18 @@ describe('rendered guild tables (PDF 152–154)', () => {
       ['Troll blood', '3'],
       ['Vampire blood', '2'],
       ['Zombie skin', '4'],
+    ]);
+    // Printed as two Type | Avail column pairs of fifteen rows each.
+    expect(
+      parts.rows.map(
+        (row) =>
+          (row.source?.[0] as { locator?: { column?: string } } | undefined)?.locator?.column,
+      ),
+    ).toEqual([
+      ...Array<string>(15).fill('first Type | Avail pair'),
+      ...Array<string>(15).fill('second Type | Avail pair'),
+    ]);
+    expect(matrix('table.guild.alchemist_ingredient_availability')).toEqual([
       ['Lunarberry', '5'],
       ['Arching Pokeroot', '4'],
       ['Ashen Ginger', '5'],
@@ -593,9 +614,11 @@ describe('rendered guild tables (PDF 152–154)', () => {
       ['Weeping Clover', '4'],
       ['Wintercress', '4'],
     ]);
-    expect(byId('table.guild.alchemist_availability').footnotes).toEqual([
+    // The footnote belongs to the parts table only.
+    expect(parts.footnotes).toEqual([
       '¹ Introduced with the False Prophet expansion but may still be bought.',
     ]);
+    expect(ingredients.footnotes).toEqual([]);
   });
   it('preserves wizard staff availability, price and distinct expiration timing', () => {
     const rows = matrix('table.guild.wizard_staves');
