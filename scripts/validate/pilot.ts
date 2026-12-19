@@ -1,6 +1,6 @@
 import { reviewSources } from './integrity.ts';
 import { printedDiceMatches } from './dice.ts';
-import type { SourceMap, Term, Issue, SourceReference } from './integrity.ts';
+import type { SourceMap, Term, Issue, SourceReference, TableRedirect } from './integrity.ts';
 import type {
   Pilot,
   Metadata,
@@ -18,6 +18,8 @@ export interface PilotContext {
   issues: Issue[];
   documents: Array<{ id: string; file: string; canonical?: boolean; pages?: number }>;
   externalIds: string[];
+  /** Retired table ids from corpus/source-map/table-redirects.yaml. */
+  tableRedirects?: TableRedirect[];
 }
 
 /** Schema checks structure; this checks joins, local symbols, provenance, and table semantics. */
@@ -35,12 +37,16 @@ export function checkPilotIntegrity(pilot: Pilot, context: PilotContext): string
   for (const section of context.map.sections) register(section.id, 'sections');
   for (const document of context.documents) register(document.id, 'documents');
   for (const id of context.externalIds) register(id, 'documents');
+  // A redirect keeps its id registered, so it stays unique, but under its own kind: citing it
+  // where a table is expected fails as a wrong reference kind.
+  for (const redirect of context.tableRedirects ?? []) register(redirect.id, 'table_redirects');
   function link(owner: string, target: string, kinds?: string[]): void {
     const kind = registry.get(target);
     if (!kind) errors.push(`${owner}: unknown reference ${target}`);
     else if (kinds && !kinds.includes(kind))
       errors.push(`${owner}: wrong reference kind ${target}; expected ${kinds.join('/')}`);
   }
+  errors.push(...checkTableRedirects(pilot, context.tableRedirects ?? []));
   const issues = new Map(context.issues.map((issue) => [issue.id, issue]));
   function openIssue(owner: string, target: string): void {
     link(owner, target, ['issues']);
@@ -732,6 +738,43 @@ export function checkPilotIntegrity(pilot: Pilot, context: PilotContext): string
         )
           errors.push(`${fixture.id}: fixture value out of range ${key}`);
       }
+    }
+  }
+  return errors;
+}
+
+/**
+ * A table redirect names only canonical tables, maps every old row to an existing row of one
+ * of them, uses each target, and sends no two old rows to the same row.
+ */
+export function checkTableRedirects(pilot: Pilot, redirects: TableRedirect[]): string[] {
+  const errors: string[] = [];
+  const tables = new Map(pilot.tables.map((table) => [table.id, table]));
+  for (const redirect of redirects) {
+    const owner = redirect.id;
+    for (const target of redirect.redirect_to) {
+      if (target === owner) errors.push(`${owner}: self redirect`);
+      else if (!tables.has(target)) errors.push(`${owner}: unknown redirect target ${target}`);
+      if (!redirect.rows.some((row) => row.table_id === target))
+        errors.push(`${owner}: redirect target ${target} receives no row`);
+    }
+    const oldRows = new Set<string>();
+    const newRows = new Set<string>();
+    for (const row of redirect.rows) {
+      if (oldRows.has(row.id)) errors.push(`${owner}: duplicate redirected row ${row.id}`);
+      oldRows.add(row.id);
+      if (!redirect.redirect_to.includes(row.table_id)) {
+        errors.push(`${owner}: row ${row.id} targets ${row.table_id}, not a redirect target`);
+        continue;
+      }
+      const key = `${row.table_id}#${row.row_id}`;
+      if (newRows.has(key)) errors.push(`${owner}: rows share the target ${key}`);
+      newRows.add(key);
+      if (
+        tables.has(row.table_id) &&
+        !tables.get(row.table_id)!.rows.some((r) => r.id === row.row_id)
+      )
+        errors.push(`${owner}: row ${row.id} targets unknown row ${key}`);
     }
   }
   return errors;

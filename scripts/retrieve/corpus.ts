@@ -3,7 +3,14 @@
 import type { CorpusBundles } from '../build/bundles.ts';
 import type { Pilot, TestCase } from '../validate/pilot-types.ts';
 import type { ReviewRecord } from '../validate/independent-review.ts';
-import type { Alias, CoverageEntry, Issue, Section, Term } from '../validate/integrity.ts';
+import type {
+  Alias,
+  CoverageEntry,
+  Issue,
+  Section,
+  TableRedirect,
+  Term,
+} from '../validate/integrity.ts';
 
 export interface GlossaryTerm extends Term {
   definition?: string;
@@ -40,6 +47,8 @@ export interface RetrievalCorpus {
   sections: Section[];
   /** Section coverage rows: `reviewed`, or `mapped` for a compatibility redirect. */
   coverage: CoverageEntry[];
+  /** Retired table ids and the canonical tables that replaced them. */
+  tableRedirects?: TableRedirect[];
   /** Independent review records (`review.*.N`); the validator's rule picks a section's governing one. */
   reviews: ReviewRecord[];
   manifest: SourceManifest;
@@ -83,6 +92,7 @@ export function retrievalCorpusFrom(
     issues: read<ReviewIssue>('issues.json', true),
     sections: read<Section>('sections.json'),
     coverage: read<CoverageEntry>('coverage.json'),
+    tableRedirects: read<TableRedirect>('table-redirects.json'),
     reviews: read<ReviewRecord>('independent-reviews.json'),
     manifest: {
       documents: read<SourceManifest['documents'][number]>('source-documents.json'),

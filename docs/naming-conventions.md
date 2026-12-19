@@ -51,6 +51,14 @@ informal-uncertainty inventory entries in `tests/fixtures/informal-uncertainty/`
 `phase_9.` ids name exit-checklist rows in `tests/fixtures/acceptance/phase-9.json`; neither
 is registered.
 
+## Retiring an id
+
+A section id that no longer names its own node stays in `corpus/source-map/sections.yaml` with
+`redirect_to`. A table id that is split or replaced stays in
+`corpus/source-map/table-redirects.yaml`: it names the canonical tables that replaced it and
+maps every old row id to a row of one of them. Canonical records must cite the new ids; citing a
+redirect fails validation. Retrieval resolves a retired table id to its replacements.
+
 ## File naming
 
 - Canonical data files are `kebab-case.yaml`.

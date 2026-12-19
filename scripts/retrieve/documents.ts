@@ -219,6 +219,10 @@ export function buildSearchDocuments(corpus: RetrievalCorpus, graph: Graph): Sea
       open_issues: Object.fromEntries(Object.entries(open).sort(([a], [b]) => compare(a, b))),
     };
   };
+  const retiredTableIds = new Map<string, string[]>();
+  for (const redirect of corpus.tableRedirects ?? [])
+    for (const target of redirect.redirect_to)
+      retiredTableIds.set(target, [...(retiredTableIds.get(target) ?? []), redirect.id]);
   const aliasesFor = new Map<string, string[]>();
   for (const alias of corpus.aliases) {
     aliasesFor.set(alias.term_id, [...(aliasesFor.get(alias.term_id) ?? []), alias.form]);
@@ -337,6 +341,8 @@ export function buildSearchDocuments(corpus: RetrievalCorpus, graph: Graph): Sea
       tableText(t),
     );
     doc.citations = citations([...t.source, ...t.rows.flatMap((row) => row.source ?? [])]);
+    // A retired id resolves to every table that replaced it.
+    doc.aliases = [...doc.aliases, ...(retiredTableIds.get(t.id) ?? [])];
     return doc;
   };
 
