@@ -120,7 +120,13 @@ export interface Rule extends Metadata {
   timing_refs?: string[];
   duration?: 'current_quest' | 'until_dungeon_exit' | 'while_condition';
   optional_system?:
-    'encumbrance' | 'party_morale' | 'durability' | 'sanity' | 'scenario_and_threat';
+    | 'encumbrance'
+    | 'party_morale'
+    | 'durability'
+    | 'sanity'
+    | 'scenario_and_threat'
+    | 'simplified_alchemy'
+    | 'bleeding_out_advanced_rule';
   usage_limits?: Array<{
     count: number;
     window: 'between_settlement_visits';
