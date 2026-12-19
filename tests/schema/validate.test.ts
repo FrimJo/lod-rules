@@ -9,7 +9,7 @@ describe('corpus validation', () => {
   it('passes against the canonical corpus', () => {
     const { errors, filesChecked } = validateCorpus();
     expect(errors).toEqual([]);
-    expect(filesChecked).toBe(7 + discoverPilotFiles().length + discoverReviewFiles().length);
+    expect(filesChecked).toBe(8 + discoverPilotFiles().length + discoverReviewFiles().length);
   });
 });
 

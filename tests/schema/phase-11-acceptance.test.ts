@@ -40,7 +40,10 @@ const carryOvers = [
   'issue.guild.alchemist_availability_merged_tables',
 ];
 /** Carry-overs resolved after Phase 12 closed, by their GitHub issue. */
-const resolvedLater = new Set(['issue.sanity.inn_recovery_stay_limit']); // #40
+const resolvedLater = new Set([
+  'issue.sanity.inn_recovery_stay_limit', // #40
+  'issue.guild.alchemist_availability_merged_tables', // #41
+]);
 const openCarryOvers = carryOvers.filter((id) => !resolvedLater.has(id));
 const ledger = 'docs/ledgers/phase-11-deterministic-compilation.md';
 const layoutDoc = 'docs/corpus-bundles.md';

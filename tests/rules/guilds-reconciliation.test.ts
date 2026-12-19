@@ -181,8 +181,8 @@ describe('Alchemists’ Guild — PDF 154', () => {
       standard_availability: 5,
       supreme_availability: 4,
     });
-    const table = corpus.tables.find((t) => t.id === 'table.guild.alchemist_availability')!;
-    expect(table.rows.some((row) => row.cells.component?.printed === 'Human blood')).toBe(true);
+    const table = corpus.tables.find((t) => t.id === 'table.guild.alchemist_part_availability')!;
+    expect(table.rows.some((row) => row.cells.part?.printed === 'Human blood')).toBe(true);
   });
 });
 

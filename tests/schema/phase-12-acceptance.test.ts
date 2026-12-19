@@ -44,7 +44,10 @@ const carryOvers = [
   'issue.guild.alchemist_availability_merged_tables',
 ];
 /** Carry-overs resolved after Phase 12 closed, by their GitHub issue. */
-const resolvedLater = new Set(['issue.sanity.inn_recovery_stay_limit']); // #40
+const resolvedLater = new Set([
+  'issue.sanity.inn_recovery_stay_limit', // #40
+  'issue.guild.alchemist_availability_merged_tables', // #41
+]);
 const ledger = 'docs/ledgers/phase-12-retrieval-corpus.md';
 
 const schema = strictObject({
