@@ -69,6 +69,11 @@ exactly as authored. The key is `id`, except where noted.
 
 `external-sources.json` reads the `external_sources` list of the source manifest.
 
+`table-redirects.json` keeps retired table ids: each record names the tables that replaced it
+(`redirect_to`) and maps every old row id to a `table_id` and `row_id` in one of them. No other
+bundle cites a redirected id. Retrieval indexes them so `lod_get` on a retired id answers with
+its replacements and row map instead of a bare miss ([retrieval](retrieval.md#retired-table-ids)).
+
 `graph.json` is `{ categories, nodes, edges }`, exactly as `scripts/graph/` derives it from the
 compiled class bundles: nodes (`id`, `kind`, `title`, `not_present` for absent books), then
 canonical and derived edges (`source`, `relation`, `target`, `category`, `field`,

@@ -8,6 +8,7 @@ import {
   type SearchDocument,
 } from './documents.ts';
 import type { IssueType, RetrievalCorpus } from './corpus.ts';
+import type { TableRedirect } from '../validate/integrity.ts';
 import { loadRetrievalCorpus } from './load.ts';
 
 export type { SearchDocument } from './documents.ts';
@@ -130,6 +131,7 @@ export function createRetrievalDatabase(
   records: Map<string, unknown>,
   path: string,
   links: GraphLinks,
+  redirects: TableRedirect[],
 ): DatabaseSync {
   const db = new DatabaseSync(path);
   db.exec(`
@@ -143,6 +145,7 @@ export function createRetrievalDatabase(
       PRIMARY KEY (source, relation, target));
     CREATE INDEX relations_target ON relations (target);
     CREATE TABLE nodes (id TEXT PRIMARY KEY, title TEXT NOT NULL);
+    CREATE TABLE redirects (id TEXT PRIMARY KEY, json TEXT NOT NULL);
     CREATE VIRTUAL TABLE fts USING fts5(id UNINDEXED, title, aliases, context, text,
       tokenize = 'porter unicode61 remove_diacritics 2');
   `);
@@ -153,6 +156,7 @@ export function createRetrievalDatabase(
     relation: db.prepare('INSERT OR IGNORE INTO relations VALUES (?, ?, ?, ?)'),
     fts: db.prepare('INSERT INTO fts VALUES (?, ?, ?, ?, ?)'),
     node: db.prepare('INSERT OR IGNORE INTO nodes VALUES (?, ?)'),
+    redirect: db.prepare('INSERT INTO redirects VALUES (?, ?)'),
   };
   db.exec('BEGIN');
   for (const doc of documents) {
@@ -188,6 +192,7 @@ export function createRetrievalDatabase(
   for (const { source, relation, target, condition } of links.relations)
     insert.relation.run(source, relation, target, condition ?? null);
   for (const node of links.nodes) insert.node.run(node.id, node.title);
+  for (const redirect of redirects) insert.redirect.run(redirect.id, JSON.stringify(redirect));
   db.exec('COMMIT');
   return db;
 }
@@ -226,6 +231,7 @@ export class Retrieval {
         canonicalRecords(corpus),
         ':memory:',
         graphLinks(graph),
+        corpus.tableRedirects ?? [],
       ),
     );
   }
@@ -250,6 +256,15 @@ export class Retrieval {
     if (!document) return null;
     const row = this.db.prepare('SELECT json FROM records WHERE id = ?').get(id);
     return { document, record: row ? (JSON.parse(text(row, 'json')) as unknown) : null };
+  }
+
+  /**
+   * A retired table id (corpus/source-map/table-redirects.yaml): the canonical tables that
+   * replaced it and where each of its old rows now lives. Null for any other id.
+   */
+  redirect(id: string): TableRedirect | null {
+    const row = this.db.prepare('SELECT json FROM redirects WHERE id = ?').get(id);
+    return row ? (JSON.parse(text(row, 'json')) as TableRedirect) : null;
   }
 
   /** Exact, normalized title or alias match (e.g. "AP", "Xanthu"). */

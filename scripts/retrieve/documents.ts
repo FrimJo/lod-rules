@@ -15,8 +15,11 @@ import type { SourceReference } from '../validate/integrity.ts';
 import { governingRecord, type ReviewRecord } from '../validate/independent-review.ts';
 import type { GlossaryTerm, IssueType, RetrievalCorpus, ReviewIssue } from './corpus.ts';
 
-/** Bump whenever the document shape or indexing changes; stale builds are then ignored. */
-export const SEARCH_DOCUMENT_VERSION = 8;
+/**
+ * Bump whenever the document shape, indexing or database tables change; stale builds are then
+ * ignored.
+ */
+export const SEARCH_DOCUMENT_VERSION = 9;
 
 export type DocumentKind =
   'rule' | 'entity' | 'table' | 'procedure' | 'state_machine' | 'term' | 'issue';

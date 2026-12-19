@@ -268,6 +268,60 @@ describe('runRetrievalTool', () => {
     });
   });
 
+  describe('a retired table id (#41)', () => {
+    const retired = 'table.guild.alchemist_availability';
+    const parts = 'table.guild.alchemist_part_availability';
+    const ingredients = 'table.guild.alchemist_ingredient_availability';
+    type Redirected = {
+      found: boolean;
+      retired: boolean;
+      replaced_by: Array<{ id: string; title: string }>;
+      rows: Array<{ id: string; table_id: string; row_id: string }>;
+      hint: string;
+    };
+
+    it('returns its replacements and row map from lod_get, not a bare miss', () => {
+      const result = run('lod_get', { id: retired }) as Redirected;
+      expect(result).toMatchObject({ found: false, id: retired, retired: true });
+      expect(result.replaced_by).toEqual([
+        { id: parts, title: retrieval.document(parts)!.title },
+        { id: ingredients, title: retrieval.document(ingredients)!.title },
+      ]);
+      expect(result.hint).toMatch(/lod_get/);
+      // Two tables replace it, so it is never merged into one record.
+      expect(result).not.toHaveProperty('text');
+      expect(result).not.toHaveProperty('data');
+      expect(result.rows).toHaveLength(50);
+      const byOldRow = new Map(result.rows.map((row) => [row.id, row]));
+      expect(byOldRow.get('row_30')).toEqual({ id: 'row_30', table_id: parts, row_id: 'row_30' });
+      expect(byOldRow.get('row_31')).toEqual({
+        id: 'row_31',
+        table_id: ingredients,
+        row_id: 'row_1',
+      });
+      // Every mapped row exists in the table lod_get returns for its replacement.
+      for (const row of result.rows) {
+        const table = run('lod_get', { id: row.table_id }) as { data: { rows: { id: string }[] } };
+        expect(
+          table.data.rows.map((r) => r.id),
+          row.id,
+        ).toContain(row.row_id);
+      }
+      const json = JSON.stringify(result);
+      expect(json).not.toMatch(/"issue\.|\.yaml"|#41/);
+    });
+
+    it('is named in the lod_get description', () => {
+      expect(RETRIEVAL_TOOLS.find((tool) => tool.name === 'lod_get')?.description).toMatch(
+        /retired: true, replaced_by/,
+      );
+    });
+
+    it('leaves other unknown ids a plain miss', () => {
+      expect(run('lod_get', { id: 'table.guild.does_not_exist' })).not.toHaveProperty('retired');
+    });
+  });
+
   it('treat review issue ids as unknown', () => {
     const issueId = retrieval.document('term.battle')?.issue_ids[0];
     expect(issueId).toBeDefined();

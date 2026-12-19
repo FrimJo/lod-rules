@@ -87,6 +87,17 @@ describe('exact lookup', () => {
     expect(retrieval.get('table.does_not_exist')).toBeNull();
   });
 
+  it('keeps a retired table id as a redirect, never as a record (#41)', () => {
+    const retired = 'table.guild.alchemist_availability';
+    expect(retrieval.get(retired)).toBeNull();
+    expect(retrieval.redirect(retired)?.redirect_to).toEqual([
+      'table.guild.alchemist_part_availability',
+      'table.guild.alchemist_ingredient_availability',
+    ]);
+    expect(retrieval.redirect(retired)?.rows).toHaveLength(50);
+    expect(retrieval.redirect('table.guild.alchemist_part_availability')).toBeNull();
+  });
+
   it('ranks an exact id query first', () => {
     expect(top('procedure.rest', 1)).toEqual(['procedure.rest']);
   });
