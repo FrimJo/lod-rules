@@ -374,3 +374,45 @@ describe('tables survive retrieval whole (issue #34)', () => {
     }
   });
 });
+
+describe('book-variant optional systems (issue #43)', () => {
+  // The book offers these as rules you "can instead use" or "apply", never as "optional".
+  const variants = [
+    { system: 'simplified_alchemy', section: 'section.alchemy.simplified', heading: /Simplified/ },
+    {
+      system: 'bleeding_out_advanced_rule',
+      section: 'section.combat.bleeding_out.advanced_rule',
+      heading: /Advanced Rule/,
+    },
+  ];
+
+  it.each(variants)(
+    'an optional_rules case finds the $system rules by their optional_system',
+    ({ system }) => {
+      const covered = fixture.cases
+        .filter((entry) => entry.category === 'optional_rules')
+        .flatMap((entry) => entry.expect_ids)
+        .map((id) => runRetrievalTool(retrieval, 'lod_get', { id }) as { data?: unknown })
+        .filter(
+          (output) => (output.data as { optional_system?: unknown })?.optional_system === system,
+        );
+      expect(covered.length).toBeGreaterThan(0);
+    },
+  );
+
+  it.each(variants)(
+    'every rule in $section carries $system and keeps the book wording',
+    ({ system, section, heading }) => {
+      const rules = corpus.pilot.rules.filter((rule) => rule.section_id === section);
+      expect(rules.length).toBeGreaterThan(0);
+      for (const rule of rules) {
+        expect(rule.optional_system, rule.id).toBe(system);
+        expect(rule.name, rule.id).not.toMatch(/\boptional\b/i);
+        expect(rule.source_text, rule.id).not.toMatch(/\boptional\b/i);
+        expect(rule.source.map((reference) => reference.heading).join(' '), rule.id).toMatch(
+          heading,
+        );
+      }
+    },
+  );
+});
