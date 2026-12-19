@@ -8,11 +8,11 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 
 ## Summary
 
-4941 nodes, 15787 edges (16 derived inverses).
+4943 nodes, 15793 edges (16 derived inverses).
 
 - Dangling ids: 0
 - Cycles: 41 across 2 relations
-- Unresolved pointers: 229
+- Unresolved pointers: 227
 - Procedure steps restating an uncited rule: 3
 - Rules repeating printed text across chapters: 24
 
@@ -20,21 +20,21 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 
 | Category   | Edges |
 | ---------- | ----- |
-| dependency | 6582  |
+| dependency | 6584  |
 | precedence | 44    |
 | reference  | 1184  |
-| structural | 4615  |
+| structural | 4617  |
 | external   | 41    |
-| evidence   | 3321  |
+| evidence   | 3323  |
 
 ## Edges by relation
 
 | Relation             | Category   | Edges |
 | -------------------- | ---------- | ----- |
-| `cites_section`      | structural | 3872  |
+| `cites_section`      | structural | 3873  |
 | `component`          | dependency | 21    |
-| `concerns`           | evidence   | 971   |
-| `depends_on`         | dependency | 1179  |
+| `concerns`           | evidence   | 973   |
+| `depends_on`         | dependency | 1180  |
 | `enters`             | dependency | 4     |
 | `entity`             | dependency | 549   |
 | `expanded_by`        | precedence | 16    |
@@ -43,7 +43,7 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 | `input_from`         | dependency | 1     |
 | `issue`              | evidence   | 666   |
 | `overrides`          | precedence | 28    |
-| `part_of`            | structural | 705   |
+| `part_of`            | structural | 706   |
 | `quest`              | reference  | 558   |
 | `redirects_to`       | structural | 38    |
 | `related`            | reference  | 79    |
@@ -54,7 +54,7 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 | `starting_equipment` | dependency | 8     |
 | `step_rule`          | dependency | 263   |
 | `summary_of`         | reference  | 16    |
-| `table`              | dependency | 1464  |
+| `table`              | dependency | 1465  |
 | `term`               | reference  | 255   |
 | `tests`              | evidence   | 1684  |
 | `timing`             | reference  | 18    |
@@ -351,8 +351,6 @@ No dangling ids.
 - `table.dungeon.threat_in_battle`: Encounter Table
 - `table.equipment.weapons`: Unlimited Ammo (Sling Special) has no definition printed with this table.
 - `table.equipment.weapons`: Requires STR 55 (Arbalest Special) is not defined in the special-rule list printed with this table.
-- `table.guild.alchemist_availability`: The page prints two separate uncaptioned tables. Rows row_1 to row_30 are the parts table, headed "Type | Avail" and printed as two column pairs; rows row_31 to row_50 are the ingredients table, headed "Ingredient | Availability". The combined column labels "Type / Ingredient" and "Avail / Availability" are not printed. Each row's source locator names the printed table it comes from.
-- `table.guild.alchemist_availability`: The footnote belongs to the parts table and annotates only the three parts marked ¹ (Cyclops eye, Shapeshifter blood, Spores); no ingredient carries it.
 - `table.magic.demons`: Demon statistics, weapon cards and enemy spell selections require unavailable Bestiary/card content.
 - `table.quest.highwaymen.plunder_ledger`: The illustrated entries are a past record of plunder with approximate values; they are not item prices or present reward contents.
 - `table.treasure.example_card`: See: ‘Selling Equipment’.

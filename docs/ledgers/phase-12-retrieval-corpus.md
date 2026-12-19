@@ -13,8 +13,8 @@ corpus defect.
 
 ## Acceptance suite — #32, #34
 
-`tests/fixtures/retrieval-acceptance.json` holds 65 cases (62 at phase close; #43 added two
-`optional_rules` cases and #40 one `service_eligibility` case), run by
+`tests/fixtures/retrieval-acceptance.json` holds 66 cases (62 at phase close; #43 added two
+`optional_rules` cases, #40 one `service_eligibility` case and #41 one `exact_lookup` case), run by
 `tests/retrieve/acceptance.test.ts` through `Retrieval` and `runRetrievalTool` over the corpus
 compiled from the bundles. It replaced the 14 hard-coded top-ten queries and alias lookups.
 The default result limit is 10 (`DEFAULT_RESULT_LIMIT`); a case may tighten it, never loosen
@@ -22,7 +22,7 @@ it. Every category has at least the 5 cases `CATEGORY_MINIMUMS` requires.
 
 | Category                    | Cases |
 | --------------------------- | ----: |
-| `exact_lookup`              |    12 |
+| `exact_lookup`              |    13 |
 | `terminology`               |     9 |
 | `combat_modifiers`          |     6 |
 | `quest_local_exceptions`    |    10 |
@@ -188,15 +188,63 @@ the per-occasion marker; it could not express the reset point.
   verified, unlike the other row 83 citations; neither was required, and both are left as they
   are so the fresh reviews stand.
 
+## Alchemists' Guild table split — #41
+
+19 December 2026. The owner decided on #41 to split the merged availability table now. PDF 154
+(printed 152) was rendered with `pdftoppm` and read: under Purchasing Ingredients, Parts, and
+Potions it prints two uncaptioned tables side by side. The left is the parts table, headed
+"Type | Avail" and printed as two Type | Avail column pairs of 15 rows each, with the footnote
+"¹ Introduced with the False Prophet expansion but may still be bought." under it (marked on
+Cyclops eye, Shapeshifter blood and Spores). The right is the ingredients table, headed
+"Ingredient | Availability", 20 rows, no footnote.
+
+- `table.guild.alchemist_part_availability` (`section.alchemists_guild.table`, retitled
+  "Alchemists' Guild parts table"): columns `part` "Type" and `availability` "Avail", rows
+  `row_1`–`row_30` unchanged (first pair 1–15, second 16–30, named in each row's locator), the
+  footnote and `issue.guild.human_body_parts`.
+- `table.guild.alchemist_ingredient_availability` (new `section.alchemists_guild.table_2`,
+  "Alchemists' Guild ingredients table", with its coverage row): columns `ingredient`
+  "Ingredient" and `availability` "Availability", the old rows 31–50 renumbered `row_1`–`row_20`,
+  no footnote. The unprinted combined labels "Type / Ingredient" and "Avail / Availability" and
+  the two layout notes in `unresolved_references` are gone (as are their graph-anomaly
+  dispositions and the checkpoint's informal-uncertainty entry).
+- Repointed: 50 entity row citations (30 `part.*`, 20 `ingredient.*`; the issue's "46" counted
+  entities in one unit), `guild.alchemists` (both tables), the dependencies of
+  `character.settlement.guild.alchemists.purchases`, and the `related` lists of
+  `issue.guild.human_body_parts` and the resolved issue. A script checked that every cited row
+  lists the citing entity in `entity_refs`.
+- Stable ids: the old id is kept as a table compatibility redirect in the new canonical file
+  `corpus/source-map/table-redirects.yaml` (schema `source-map.schema.json#/$defs/tableRedirects`).
+  It names both tables and maps each of its 50 old rows to its new table and row. Validation
+  registers the id under its own kind, so it stays unique and any canonical citation of it fails
+  as a wrong reference kind; it checks that targets are live tables, every target receives a row,
+  each mapped row exists and no two old rows share a target. It compiles to
+  `table-redirects.json` (an added bundle, so `format_version` stays 1), the coverage report lists
+  it under "Table compatibility redirects", and retrieval indexes the retired id as an alias of
+  both tables, so `lod_resolve` of it returns them. Tests in `tests/schema/table-redirects.test.ts`.
+- `issue.guild.alchemist_availability_merged_tables` is resolved, citing PDF 154.
+- Retrieval: acceptance case `exact_lookup.resolve_retired_alchemist_availability` (66 cases).
+- Re-reviews: the change staled `review.guilds.8`, `review.alchemy_core.6` and
+  `review.appendix_v_tables.6` (four parts are defined there). One fresh `corpus-reviewer`
+  (Claude Opus 5.5) each; the guilds scope gained `section.alchemists_guild.table_2`, and the
+  alchemy and appendix units also rendered PDF 154. `review.alchemy_core.7` (PDF 72–81, 154) and
+  `review.appendix_v_tables.7` (PDF 70, 154, 197–202) passed with only `ok_with_note` findings.
+  `review.guilds.9` (PDF 148–157) failed on one `source_reference_error`: the resolution of
+  `issue.guild.human_body_parts` still named the retired id. It now names
+  `table.guild.alchemist_part_availability`, and a second fresh reviewer's `review.guilds.10`
+  (PDF 148–157) verified that correction and passed with corrections, nothing open, no new issue.
+  `section.alchemists_guild.table_2` was then promoted to `reviewed`.
+
 ## Carry-overs
 
-Phase 12 changed no canonical record, so neither issue moved at phase close. One remains open:
+Phase 12 changed no canonical record, so neither issue moved at phase close. None remains open:
 
 - `issue.sanity.inn_recovery_stay_limit`: resolved 19 December by #40 (above). At phase close
   the frozen `procedure.sanity_recovery` had no per-stay field, so the changelog #83
   once-per-stay inn recovery limit was recorded, not enforced.
-- `issue.guild.alchemist_availability_merged_tables`: `table.guild.alchemist_availability`
-  merges two printed Alchemists' Guild tables because 46 frozen records cite its rows.
+- `issue.guild.alchemist_availability_merged_tables`: resolved 19 December by #41 (above). At
+  phase close `table.guild.alchemist_availability` merged two printed Alchemists' Guild tables
+  because 46 frozen records cited its rows.
 
 ## Gate
 
