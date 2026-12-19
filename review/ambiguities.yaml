@@ -4834,7 +4834,7 @@
     uncertain recovery or alter a condition.
     Herbs/potions/prayers/spells/Talents and Asylum treatment have separately
     owned effects. Actual interrupted/uncompleted recovery is not credited.
-    Changelog 2.21 entry 83 (a player proposal marked Fixed) settles that Tending to those Memories restores 1d3 Sanity once per settlement stay, available again after a quest. The cap and its overlap with between-quest rest remain open.
+    Changelog 2.21 entry 83 (a player proposal marked Fixed) settles that Tending to those Memories restores 1d3 Sanity once per settlement stay, available again after a quest. The cap and its overlap with between-quest rest remain open. Entry 83 speaks only of the same settlement and does not say whether an inn stay in another settlement before the next quest allows another 1d3, so procedure.sanity_recovery leaves that case unresolved here.
   related:
     - procedure.sanity_recovery
     - character.sanity.recovery
@@ -4879,11 +4879,11 @@
     can be taken. Changelog 2.21 entry 83 (a player proposal marked Fixed) answers that a hero who
     stays at the same settlement for consecutive nights still regains only 1D3 Sanity, and can
     regain 1D3 there again only after returning from a quest. character.sanity.inn_recovery and
-    character.settlement.memories record this limit. procedure.sanity_recovery applies the inn
-    recovery once per completed stay through its sanity_rest_recovery_processed marker, but it does
-    not model the ruling's reset point: another night at the same settlement is a new stay to it
-    unless the caller keeps the marker set until the hero returns from a quest, so the limit is not
-    enforced by the procedure. The recovery cap and the overlap with between-quest rest are
+    character.settlement.memories record this limit. procedure.sanity_recovery applied the inn
+    recovery once per completed stay through its sanity_rest_recovery_processed marker, but it did
+    not model the ruling's reset point: another night at the same settlement was a new stay to it
+    unless the caller kept the marker set until the hero returned from a quest, so the limit was
+    not enforced by the procedure. The recovery cap and the overlap with between-quest rest are
     issue.sanity.recovery_scope.
   related:
     - procedure.sanity_recovery
@@ -4910,7 +4910,41 @@
         method: image
         confidence: high
         visually_verified: true
-  status: unresolved
+  status: resolved
+  resolution:
+    summary: >-
+      procedure.sanity_recovery now enforces the entry 83 limit with visit state owned by the
+      hero. The caller supplies the stay's between-quest interval (inn_stay_interval_id, which
+      changes only when the hero returns from a quest) and settlement (inn_stay_settlement). The
+      inn step applies character.sanity.inn_recovery only when the interval differs from
+      sanity_inn_recovery_interval_id, the interval of the last inn 1d3, and then records both
+      the interval and the settlement. A second inn recovery in the same interval at the same
+      settlement is refused even if the caller re-arms sanity_rest_recovery_processed; after the
+      hero returns from a quest the new interval allows it again. Entry 83 speaks only of the
+      same settlement, so an inn stay at another settlement in the same interval stops at the
+      unresolved issue.sanity.recovery_scope instead of guessing. Regressions in
+      tests/rules/sanity-recovery-lifecycle.test.ts.
+    source:
+      - document: vonbraus.changelog_2_2x
+        file: source/vonbraus-changelog-2.2x.pdf
+        pdf_page: 14
+        printed_page: null
+        heading: '2.21'
+        locator:
+          row: 83
+        extraction:
+          method: image
+          confidence: high
+          visually_verified: true
+      - document: rulebook.second_printing.eng
+        file: source/Rulebook-2nd-printing-ENGa.pdf
+        pdf_page: 147
+        printed_page: 145
+        heading: Tending to those Memories
+        extraction:
+          method: text
+          confidence: high
+          visually_verified: true
 - id: issue.sanity.miscast_loss
   type: conflicting
   summary: The Sanity loss list on PDF 55 prints "Miscasting a spell -1d3", but

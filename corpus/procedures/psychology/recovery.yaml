@@ -22,6 +22,18 @@
         method: text
         confidence: high
         visually_verified: true
+    - &a8
+      document: vonbraus.changelog_2_2x
+      file: source/vonbraus-changelog-2.2x.pdf
+      pdf_page: 14
+      printed_page: null
+      heading: '2.21'
+      locator:
+        row: 83
+      extraction:
+        method: image
+        confidence: high
+        visually_verified: true
   status: extracted
   confidence: high
   source_text: Resting between quests restores 1d3 Sanity up to 8; an actual inn
@@ -31,11 +43,14 @@
     sharing the same event marker. Active-condition maximum conflict, additional
     recovery ceiling, modified capacities and repetition scope remain
     unresolved. Herbs, potions, prayers, spells, Talents and Asylum treatment
-    remain separately source-owned.
+    remain separately source-owned. Changelog 2.21 entry 83 limits the inn 1d3 to once per
+    stay at the same settlement, available there again only after the hero returns from a
+    quest.
   issues:
     - issue.phase4.sanity_maximum
     - issue.phase4.sanity_boundaries
     - issue.sanity.recovery_scope
+    - issue.sanity.inn_recovery_stay_limit
   dependencies:
     - key: ordinary
       label: Printed between-quest ordinary recovery
@@ -164,6 +179,26 @@
       role: state
       description: Actual hero available funds for this uncharged indulgence; other
         service/lodging charges separately owned.
+    inn_stay_interval_id:
+      type: string
+      role: input
+      description: Actual between-quest interval of this inn stay (the time between two
+        quests). Changelog 2.21 entry 83 starts a new one only when the hero returns from a
+        quest; consecutive nights and further visits before the next quest keep it.
+    inn_stay_settlement:
+      type: string
+      role: input
+      description: Actual settlement of this inn stay.
+    sanity_inn_recovery_interval_id:
+      type: string
+      role: state
+      description: 'Visit state of this hero: the between-quest interval in which the inn 1d3
+        was last applied; empty string when it has never been applied. Never reset here.'
+    sanity_inn_recovery_settlement:
+      type: string
+      role: state
+      description: 'Visit state of this hero: the settlement where the inn 1d3 was last
+        applied; empty string when it has never been applied.'
   steps:
     - id: request_inputs
       source:
@@ -521,17 +556,19 @@
             value: true
       rule_refs:
         - character.sanity.recovery
-    - id: inn
+    - id: inn_other_settlement
       source:
-        - *a1
         - *a2
-      source_text: Apply the stable inn rule once for this qualifying completed stay.
-        A second route for this same rest shares the consumed marker.
+        - *a8
+      source_text: Changelog 2.21 entry 83 limits the inn 1d3 to once in the same settlement
+        before the next quest. It does not say whether an inn stay in another settlement in the
+        same between-quest interval allows another 1d3; neither gain nor refusal is guessed.
       when:
         type: all
         conditions:
           - *a7
-          - type: compare
+          - &a9
+            type: compare
             operator: eq
             left:
               type: field
@@ -539,7 +576,8 @@
             right:
               type: literal
               value: inn
-          - type: compare
+          - &a10
+            type: compare
             operator: eq
             left:
               type: field
@@ -547,12 +585,65 @@
             right:
               type: literal
               value: true
+          - type: compare
+            operator: eq
+            left:
+              type: field
+              name: inn_stay_interval_id
+            right:
+              type: field
+              name: sanity_inn_recovery_interval_id
+          - type: compare
+            operator: ne
+            left:
+              type: field
+              name: inn_stay_settlement
+            right:
+              type: field
+              name: sanity_inn_recovery_settlement
+      effects:
+        - type: unresolved
+          issue_id: issue.sanity.recovery_scope
+    - id: inn
+      source:
+        - *a1
+        - *a2
+        - *a8
+      source_text: Apply the stable inn rule once for this qualifying completed stay.
+        A second route for this same rest shares the consumed marker. Changelog 2.21 entry 83
+        allows the inn 1d3 only once per stay in the same settlement, again only after the hero
+        returns from a quest, so it is refused while the between-quest interval is the one in
+        which it was last applied.
+      when:
+        type: all
+        conditions:
+          - *a7
+          - *a9
+          - *a10
+          - type: compare
+            operator: ne
+            left:
+              type: field
+              name: inn_stay_interval_id
+            right:
+              type: field
+              name: sanity_inn_recovery_interval_id
       effects:
         - type: set
           target: sanity_rest_recovery_processed
           value:
             type: literal
             value: true
+        - type: set
+          target: sanity_inn_recovery_interval_id
+          value:
+            type: field
+            name: inn_stay_interval_id
+        - type: set
+          target: sanity_inn_recovery_settlement
+          value:
+            type: field
+            name: inn_stay_settlement
       rule_refs:
         - character.sanity.inn_recovery
     - id: indulgence_boundary

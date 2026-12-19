@@ -32,6 +32,10 @@ const hero: State = {
   mana: 14,
   days: 4,
   mental_attempt_used: false,
+  inn_stay_interval_id: 'interval.1',
+  inn_stay_settlement: 'Silver City',
+  sanity_inn_recovery_interval_id: '',
+  sanity_inn_recovery_settlement: '',
 };
 describe('Actual hero recovery events — rendered PDF55/147', () => {
   it.each([1, 2, 3])('between-quest recovery adds actual d3 %i with full trace', (die) => {
@@ -212,5 +216,84 @@ describe('Actual hero recovery events — rendered PDF55/147', () => {
       sanity_rest_recovery_processed: true,
       sanity_indulgence_processed: true,
     });
+  });
+});
+describe('Once-per-stay inn recovery — changelog 2.21 entry 83, PDF147', () => {
+  const inn: State = { ...hero, recovery_route: 'inn', between_quests: false };
+  // The caller re-arms the shared rest marker for each completed night; only the stay state limits.
+  const night = (state: State, change: State = {}): State => ({
+    ...state,
+    sanity_rest_recovery_processed: false,
+    nights: Number(state.nights) + 1,
+    ...change,
+  });
+  it('the first inn recovery records the stay interval and settlement', () => {
+    const r = run(inn);
+    expect(r.state).toMatchObject({
+      sanity: 6,
+      sanity_rest_recovery_processed: true,
+      sanity_inn_recovery_interval_id: 'interval.1',
+      sanity_inn_recovery_settlement: 'Silver City',
+    });
+    expect(r.trace).toEqual(['procedure.sanity_recovery', 'character.sanity.inn_recovery']);
+  });
+  it.each([1, 2, 3])('a second inn recovery in the same stay is refused (die %i)', (die) => {
+    const first = run(inn);
+    const second = run(night(first.state, { die }));
+    expect(second.state).toMatchObject({
+      sanity: 6,
+      sanity_rest_recovery_processed: false,
+      sanity_inn_recovery_interval_id: 'interval.1',
+    });
+    expect(second.trace).toEqual(['procedure.sanity_recovery']);
+    expect(second.unresolved).toEqual([]);
+    expect(second.steps).toEqual([]);
+    expect(run(night(second.state)).state.sanity).toBe(6);
+  });
+  it('a new stay after returning from a quest allows it again', () => {
+    const first = run(inn);
+    const refused = run(night(first.state));
+    const afterQuest = run(
+      night(refused.state, { inn_stay_interval_id: 'interval.2', nights: 1, die: 1 }),
+    );
+    expect(afterQuest.state).toMatchObject({
+      sanity: 7,
+      sanity_rest_recovery_processed: true,
+      sanity_inn_recovery_interval_id: 'interval.2',
+      sanity_inn_recovery_settlement: 'Silver City',
+    });
+    expect(afterQuest.trace).toEqual([
+      'procedure.sanity_recovery',
+      'character.sanity.inn_recovery',
+    ]);
+    expect(run(night(afterQuest.state)).state.sanity).toBe(7);
+  });
+  it('paid indulgence stays available in the same stay after the inn 1d3', () => {
+    const first = run(inn);
+    const paid = run({ ...first.state, recovery_route: 'indulgence', recovery_die: 2 });
+    expect(paid.state).toMatchObject({ sanity: 8, coins: 800, sanity_indulgence_processed: true });
+  });
+  it('another settlement in the same between-quest interval stays unresolved', () => {
+    const first = run(inn);
+    const elsewhere = run(night(first.state, { inn_stay_settlement: 'Irondale' }));
+    expect(elsewhere.state).toMatchObject({
+      sanity: 6,
+      sanity_rest_recovery_processed: false,
+      sanity_inn_recovery_settlement: 'Silver City',
+    });
+    expect(elsewhere.unresolved).toEqual(['issue.sanity.recovery_scope']);
+    expect(elsewhere.steps).toEqual(['inn_other_settlement']);
+  });
+  it('the stay limit does not touch between-quest rest', () => {
+    const first = run(inn);
+    const rest = run({
+      ...first.state,
+      recovery_route: 'between_quests',
+      between_quests: true,
+      sanity_rest_recovery_processed: false,
+      die: 1,
+    });
+    expect(rest.state.sanity).toBe(7);
+    expect(rest.trace).toEqual(['procedure.sanity_recovery', 'character.sanity.recovery']);
   });
 });

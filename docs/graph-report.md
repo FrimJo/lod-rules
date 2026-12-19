@@ -8,11 +8,11 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 
 ## Summary
 
-4939 nodes, 15777 edges (16 derived inverses).
+4941 nodes, 15787 edges (16 derived inverses).
 
 - Dangling ids: 0
 - Cycles: 41 across 2 relations
-- Unresolved pointers: 230
+- Unresolved pointers: 229
 - Procedure steps restating an uncited rule: 3
 - Rules repeating printed text across chapters: 24
 
@@ -23,15 +23,15 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 | dependency | 6582  |
 | precedence | 44    |
 | reference  | 1184  |
-| structural | 4613  |
+| structural | 4615  |
 | external   | 41    |
-| evidence   | 3313  |
+| evidence   | 3321  |
 
 ## Edges by relation
 
 | Relation             | Category   | Edges |
 | -------------------- | ---------- | ----- |
-| `cites_section`      | structural | 3870  |
+| `cites_section`      | structural | 3872  |
 | `component`          | dependency | 21    |
 | `concerns`           | evidence   | 971   |
 | `depends_on`         | dependency | 1179  |
@@ -41,7 +41,7 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 | `external`           | external   | 41    |
 | `grants`             | dependency | 27    |
 | `input_from`         | dependency | 1     |
-| `issue`              | evidence   | 663   |
+| `issue`              | evidence   | 666   |
 | `overrides`          | precedence | 28    |
 | `part_of`            | structural | 705   |
 | `quest`              | reference  | 558   |
@@ -56,7 +56,7 @@ not resolved. Dispositions live in test fixtures under `tests/fixtures/`, not he
 | `summary_of`         | reference  | 16    |
 | `table`              | dependency | 1464  |
 | `term`               | reference  | 255   |
-| `tests`              | evidence   | 1679  |
+| `tests`              | evidence   | 1684  |
 | `timing`             | reference  | 18    |
 | `uses_table`         | dependency | 267   |
 
@@ -156,7 +156,6 @@ No dangling ids.
 - `character.magic_item.enchant.failure`: Powerstone traits are table-backed supplied results. Success does not state here whether the stone is consumed; do not infer it.
 - `character.magic_item.enchant.success`: Powerstone traits are table-backed supplied results. Success does not state here whether the stone is consumed; do not infer it.
 - `character.magic_item.recharge`: The page says "Weapons and armour can be recharged"; it does not say whether a magic shield or any other magic object can be recharged at the Wizard’s Guild.
-- `character.sanity.inn_recovery`: Changelog 2.21 entry 83 limits this 1d3 to once per settlement stay, available again after a quest. character.settlement.memories records the limit. This rule does not yet enforce it, because procedure.sanity_recovery, which invokes it, carries no per-stay recovery state; a caller must not apply it twice in the same stay.
 - `character.sanity.loss.room_event`: See Exploration Card
 - `character.sanity.recovery_routes`: herbs and potions that help calm the nerves
 - `character.sanity.recovery_routes`: prayers and spells that may help

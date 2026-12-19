@@ -76,6 +76,7 @@ describe('issue resolutions', () => {
       'issue.settlement.ohlnir_temple_name',
       'issue.quest.spider_queen_cobweb_mapping',
       'issue.quest.belua_terror',
+      'issue.sanity.inn_recovery_stay_limit',
       'issue.sanity.miscast_loss',
       'issue.movement.pit_down_test',
       'issue.traps.disarm_lockpick',

@@ -195,21 +195,23 @@ agent context; do not copy it into [AGENTS.md](../AGENTS.md).
   `bleeding_out_advanced_rule`; [ADR 0002](adr/0002-optional-system-names-book-variants.md)),
   re-reviewed and covered by two new `optional_rules` acceptance cases. Evidence in
   [phase-12-retrieval-corpus.md](ledgers/phase-12-retrieval-corpus.md#optional-marking--43).
+- Once-per-stay inn Sanity recovery (19 December, issue #40): `procedure.sanity_recovery` keeps
+  hero visit state (the between-quest interval and settlement of the last inn 1d3) and refuses a
+  second inn recovery in the same stay, as changelog 2.21 entry 83 rules; a new stay after a
+  quest allows it again. `issue.sanity.inn_recovery_stay_limit` is resolved. Evidence in
+  [phase-12-retrieval-corpus.md](ledgers/phase-12-retrieval-corpus.md#once-per-stay-inn-recovery--40).
 
 ## Next unit
 
 No unit of core work remains: core Phases 0–12 are complete, and so is release readiness
 (plan §7). Optional and deferred work is listed in
 [plan §6](corpus-completion-plan.md#6-optional-and-deferred-work), each item with a GitHub issue
-(#40, #41, #44–#47); take it on only when a consumer needs it or triage picks it. Open source
+(#41, #44–#47); take it on only when a consumer needs it or triage picks it. Open source
 uncertainties are not units of work; see
 [plan §6a](corpus-completion-plan.md#6a-remaining-source-uncertainties).
 
 Open carry-overs:
 
-- `procedure.sanity_recovery` (frozen) has no per-stay field, so the changelog #83 once-per-stay
-  limit on `character.sanity.inn_recovery` is recorded but not enforced
-  (`issue.sanity.inn_recovery_stay_limit`, #40).
 - `table.guild.alchemist_availability` merges the Alchemists' Guild's two printed tables because
   46 frozen `part.*` / `ingredient.*` entities cite its rows; split it when those are next
   reviewed (`issue.guild.alchemist_availability_merged_tables`, #41).

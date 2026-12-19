@@ -39,6 +39,9 @@ const carryOvers = [
   'issue.sanity.inn_recovery_stay_limit',
   'issue.guild.alchemist_availability_merged_tables',
 ];
+/** Carry-overs resolved after Phase 12 closed, by their GitHub issue. */
+const resolvedLater = new Set(['issue.sanity.inn_recovery_stay_limit']); // #40
+const openCarryOvers = carryOvers.filter((id) => !resolvedLater.has(id));
 const ledger = 'docs/ledgers/phase-11-deterministic-compilation.md';
 const layoutDoc = 'docs/corpus-bundles.md';
 /** Docs that described `build:corpus` before Phase 11 and must no longer call it a stub. */
@@ -108,7 +111,9 @@ describe('Phase 11 exit checklist (#24)', () => {
   it('keeps the carry-overs as open issues and names them in the ledger', () => {
     const issues = parse(read('review/ambiguities.yaml')) as Array<{ id: string; status: string }>;
     const status = (id: string) => issues.find((issue) => issue.id === id)?.status;
-    expect(carryOvers.map(status)).toEqual(carryOvers.map(() => 'unresolved'));
+    expect(carryOvers.map(status)).toEqual(
+      carryOvers.map((id) => (resolvedLater.has(id) ? 'resolved' : 'unresolved')),
+    );
     for (const id of carryOvers) expect(read(ledger)).toContain(id);
   });
 
@@ -116,7 +121,7 @@ describe('Phase 11 exit checklist (#24)', () => {
     // Phase 11 handed these to Phase 12; Phase 12 closed with them still open, so the
     // checkpoint's next unit still names them (tests/schema/phase-12-acceptance.test.ts).
     const next = sectionOf(read('docs/extraction-checkpoint.md'), 'Next unit');
-    for (const id of carryOvers) expect(next).toContain(id);
+    for (const id of openCarryOvers) expect(next).toContain(id);
     for (const file of buildDocs) {
       const stubLines = read(file)
         .split('\n')

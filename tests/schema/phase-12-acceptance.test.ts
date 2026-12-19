@@ -43,6 +43,8 @@ const carryOvers = [
   'issue.sanity.inn_recovery_stay_limit',
   'issue.guild.alchemist_availability_merged_tables',
 ];
+/** Carry-overs resolved after Phase 12 closed, by their GitHub issue. */
+const resolvedLater = new Set(['issue.sanity.inn_recovery_stay_limit']); // #40
 const ledger = 'docs/ledgers/phase-12-retrieval-corpus.md';
 
 const schema = strictObject({
@@ -132,11 +134,13 @@ describe('Phase 12 exit checklist (#37)', () => {
   it('keeps the carry-overs as open issues, named in the ledger and the checkpoint', () => {
     const issues = parse(read('review/ambiguities.yaml')) as Array<{ id: string; status: string }>;
     const status = (id: string) => issues.find((issue) => issue.id === id)?.status;
-    expect(carryOvers.map(status)).toEqual(carryOvers.map(() => 'unresolved'));
+    expect(carryOvers.map(status)).toEqual(
+      carryOvers.map((id) => (resolvedLater.has(id) ? 'resolved' : 'unresolved')),
+    );
     const next = sectionOf(read('docs/extraction-checkpoint.md'), 'Next unit');
     for (const id of carryOvers) {
       expect(read(ledger)).toContain(id);
-      expect(next).toContain(id);
+      if (!resolvedLater.has(id)) expect(next).toContain(id);
     }
   });
 

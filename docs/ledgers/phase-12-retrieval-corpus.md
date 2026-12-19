@@ -13,8 +13,8 @@ corpus defect.
 
 ## Acceptance suite — #32, #34
 
-`tests/fixtures/retrieval-acceptance.json` holds 64 cases (62 at phase close; #43 added two
-`optional_rules` cases), run by
+`tests/fixtures/retrieval-acceptance.json` holds 65 cases (62 at phase close; #43 added two
+`optional_rules` cases and #40 one `service_eligibility` case), run by
 `tests/retrieve/acceptance.test.ts` through `Retrieval` and `runRetrievalTool` over the corpus
 compiled from the bundles. It replaced the 14 hard-coded top-ten queries and alias lookups.
 The default result limit is 10 (`DEFAULT_RESULT_LIMIT`); a case may tighten it, never loosen
@@ -27,7 +27,7 @@ it. Every category has at least the 5 cases `CATEGORY_MINIMUMS` requires.
 | `combat_modifiers`          |     6 |
 | `quest_local_exceptions`    |    10 |
 | `missing_external_material` |     6 |
-| `service_eligibility`       |     6 |
+| `service_eligibility`       |     7 |
 | `optional_rules`            |     8 |
 | `conflicting_passages`      |     7 |
 
@@ -139,13 +139,62 @@ a time limitation for bleeding out".
   `review.alchemy_core.6` passed; neither proposed an issue. The section kind `optional_rule`
   and the field name `optional_system` are corpus vocabulary and stay.
 
+## Once-per-stay inn recovery — #40
+
+19 December 2026. The owner decided on #40 to enforce the changelog 2.21 entry 83 limit now.
+Both pages were rendered and read: PDF 147 (printed 145), Tending to those Memories, "If the
+heroes spend at least one night in an inn, each hero regains 1d3 Points of Sanity", which states
+no frequency; changelog 2.2x page 14, row 83 (Benman1964, marked Fixed): "If you stay at the same
+settlement for consecutive nights you are still only allowed to regain 1D3 Sanity. If you want
+to regain more Sanity in that same settlement before leaving for a quest, the only solution than
+is to pay the 1D3 x 100 Coins. Once you return from a quest you can once again regain 1D3 Sanity
+in that same settlement."
+
+Modelling: the ruling's stay is the time at one settlement between returning from a quest and
+leaving on the next, so the limit is visit state owned by the hero (lifecycle ledger, "State
+ownership"), keyed by the between-quest interval as `procedure.estate_furnishing` keys its
+once-per-interval uses. The procedure's existing `sanity_rest_recovery_processed` marker stays
+the per-occasion marker; it could not express the reset point.
+
+- `procedure.sanity_recovery` cites row 83 and gains inputs `inn_stay_interval_id` and
+  `inn_stay_settlement` and hero state `sanity_inn_recovery_interval_id` and
+  `sanity_inn_recovery_settlement`. Step `inn` applies `character.sanity.inn_recovery` only when
+  the stay's interval differs from the interval of the last inn 1d3, and records both. A second
+  inn recovery at the same settlement in the same interval is refused even if the caller re-arms
+  the occasion marker; a new interval (after a quest) allows it again.
+- New step `inn_other_settlement`: row 83 speaks only of "that same settlement", so an inn stay at
+  another settlement in the same interval stops at the unresolved `issue.sanity.recovery_scope`
+  (its summary now says so) instead of guessing gain or refusal. Paid indulgence and between-quest
+  rest are unchanged; the ruling names indulgence as the way to more Sanity in the same stay.
+- No schema capability: string interval/settlement fields and `ne` comparisons already exist
+  (plan §7). The rule-level `usage_limits` vocabulary was not extended, because the procedure
+  owns the state and `character.settlement.memories` already records `inn_recoveries_per_stay` 1.
+  No ADR: the decision reuses existing vocabulary and precedent.
+- `character.sanity.inn_recovery` loses the "does not yet enforce" modelling note (and its
+  graph-anomaly disposition); it and `character.settlement.memories` list the issue.
+- `issue.sanity.inn_recovery_stay_limit` is resolved, citing row 83 and PDF 147.
+- Fixtures `test.procedure.sanity_recovery.inn_same_stay_refused` and `.inn_after_quest`; seven
+  regressions in `tests/rules/sanity-recovery-lifecycle.test.ts` (first stay records state, a
+  second night refused for every die, a new interval allowed, indulgence still allowed, another
+  settlement stopping at `issue.sanity.recovery_scope`, between-quest rest untouched).
+- Retrieval: acceptance case `service_eligibility.inn_sanity_once_per_stay` (65 cases).
+- Re-reviews: the change staled `review.settlements_services.5` and `review.psychology_sanity.6`.
+  One fresh `corpus-reviewer` (Claude Opus 5.5) each, with the previous record's scope.
+  `review.settlements_services.6` (rendered PDF 144–147 and changelog page 14) and
+  `review.psychology_sanity.7` (rendered PDF 55–58, 147 and changelog pages 1 and 14) both
+  passed, six `ok_with_note` findings each, nothing open, no new issue. Both note that an empty
+  `inn_stay_interval_id` would match the "never applied" empty state, so a caller must pass a real
+  interval id, and that `issue.sanity.recovery_scope` cites row 83 as `text`, not visually
+  verified, unlike the other row 83 citations; neither was required, and both are left as they
+  are so the fresh reviews stand.
+
 ## Carry-overs
 
-Phase 12 changed no canonical record, so neither issue moved. Both remain open:
+Phase 12 changed no canonical record, so neither issue moved at phase close. One remains open:
 
-- `issue.sanity.inn_recovery_stay_limit`: the frozen `procedure.sanity_recovery` has no
-  per-stay field, so the changelog #83 once-per-stay inn recovery limit is recorded, not
-  enforced.
+- `issue.sanity.inn_recovery_stay_limit`: resolved 19 December by #40 (above). At phase close
+  the frozen `procedure.sanity_recovery` had no per-stay field, so the changelog #83
+  once-per-stay inn recovery limit was recorded, not enforced.
 - `issue.guild.alchemist_availability_merged_tables`: `table.guild.alchemist_availability`
   merges two printed Alchemists' Guild tables because 46 frozen records cite its rows.
 

@@ -214,8 +214,8 @@ describe('a successful corpus build', () => {
       status: string;
     }>;
     const status = (id: string) => issues.find((issue) => issue.id === id)?.status;
-    // The Phase 11 carry-overs into Phase 12 (spec #24) are compiled as they are, still open.
-    expect(status('issue.sanity.inn_recovery_stay_limit')).toBe('unresolved');
+    // The Phase 11 carry-overs into Phase 12 (spec #24) are compiled as they are; #40 resolved one.
+    expect(status('issue.sanity.inn_recovery_stay_limit')).toBe('resolved');
     expect(status('issue.guild.alchemist_availability_merged_tables')).toBe('unresolved');
     const corpusText = Object.keys(expectedBundles)
       .map((name) => readFileSync(join(outDir, name), 'utf8'))
