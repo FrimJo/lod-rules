@@ -214,7 +214,7 @@ agent context; do not copy it into [AGENTS.md](../AGENTS.md).
 No unit of core work remains: core Phases 0–12 are complete, and so is release readiness
 (plan §7). Optional and deferred work is listed in
 [plan §6](corpus-completion-plan.md#6-optional-and-deferred-work), each item with a GitHub issue
-(#44–#47); take it on only when a consumer needs it or triage picks it. Open source
+(#44–#46; #47 is done); take it on only when a consumer needs it or triage picks it. Open source
 uncertainties are not units of work; see
 [plan §6a](corpus-completion-plan.md#6a-remaining-source-uncertainties).
 

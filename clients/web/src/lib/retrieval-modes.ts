@@ -70,12 +70,12 @@ export function isModeAvailable(mode: RetrievalMode, settings: RetrievalSettings
 }
 
 /**
- * `LOD_ANALYZER` when it names an available mode, else unfiltered Jev with a key, else lexical.
- * The filter stays opt-in until a policy calibrated on reviewed labels passes; see
- * docs/ask-quality-evaluation.md#filter-calibration-plan.
+ * `LOD_ANALYZER` when it names an available mode, else filtered Jev with a key, else lexical.
+ * `calibrated-1` passed held-out on 8 October 2026 and the filtered mode answered best on
+ * 21 December 2026; see docs/ask-quality-evaluation.md#production-choice--21-december-2026.
  */
 export function defaultMode(configured: string | undefined, jevAvailable: boolean): RetrievalMode {
   const settings = { defaultMode: 'lexical' as const, jevAvailable };
   if (isRetrievalMode(configured) && isModeAvailable(configured, settings)) return configured;
-  return jevAvailable ? 'jev' : 'lexical';
+  return jevAvailable ? 'jev_filtered' : 'lexical';
 }

@@ -53,6 +53,7 @@ const PAIRS: Array<[Mode, Mode]> = [
 const { values } = parseArgs({
   options: {
     limit: { type: 'string' },
+    ids: { type: 'string' },
     concurrency: { type: 'string', default: '3' },
     out: { type: 'string', default: 'generated/ask-quality' },
     modes: { type: 'string', default: MODES.join(',') },
@@ -96,7 +97,18 @@ const limit = values.limit === undefined ? allLabels.length : Number(values.limi
 const concurrency = Number(values.concurrency);
 if (!Number.isInteger(limit) || limit < 1 || !Number.isInteger(concurrency) || concurrency < 1)
   throw new Error('limit and concurrency must be positive integers');
-const labels = allLabels.slice(0, limit);
+// `--ids a,b` grades only those cases (with or without the `askq.` prefix), e.g. a judge spot check.
+const ids = values.ids
+  ?.split(',')
+  .map((id) => id.trim())
+  .filter(Boolean)
+  .map((id) => (id.startsWith('askq.') ? id : `askq.${id}`));
+const unknownIds = ids?.filter((id) => !allLabels.some((label) => label.id === id)) ?? [];
+if (unknownIds.length) throw new Error(`Unknown --ids: ${unknownIds.join(', ')}`);
+const labels = (ids ? allLabels.filter((label) => ids.includes(label.id)) : allLabels).slice(
+  0,
+  limit,
+);
 const ajv = createAjv();
 const validators = new Map<number, ValidateFunction<QualityJudgment>>();
 const validatorFor = (count: number): ValidateFunction<QualityJudgment> => {
