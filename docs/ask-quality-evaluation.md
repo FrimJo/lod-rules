@@ -18,6 +18,8 @@ node --import tsx clients/web/src/evaluation/run-quality.ts
 # A one-question smoke run, or a subset of modes:
 node --import tsx clients/web/src/evaluation/run-quality.ts --limit 1
 node --import tsx clients/web/src/evaluation/run-quality.ts --modes lexical,union
+# Only named cases, e.g. a judge spot check (OPENAI_ROUTER_JUDGE_MODEL=...):
+node --import tsx clients/web/src/evaluation/run-quality.ts --ids aim_bonus,lantern
 # Try another filter threshold or the budget cap (recorded as an override policy):
 node --import tsx clients/web/src/evaluation/run-quality.ts --drop-at 0.95 --cap
 # Sweep filter policies against an earlier run's judge relevance labels (Jev only):
@@ -260,12 +262,12 @@ The first reviewed batch covered the 10 questions where union and filtered disag
 personal-quest reward. Two rewrites of the fact rule were then tried, each followed by a
 regrade of all 102 questions from the same cached answers:
 
-| Judge fact rule                                                             | Agrees with reviewer | Too strict | Too lenient | lexical | union | filtered |
-| --------------------------------------------------------------------------- | -------------------- | ---------- | ----------- | ------- | ----- | -------- |
-| Original: include uncertainty and unavailable-book limits                   | 31 / 39              | 8          | 0           | 75      | 79    | 75       |
-| Limits only when unanswerable; skip quest rewards, rare items               | 34 / 39              | 0          | 5           | 76      | 85    | 83       |
-| As above, plus cover thresholds, costs, cancellation and equipment variants | 30 / 39              | 9          | 0           | 65      | 76    | 68       |
-| Reviewer, the 10 questions only                                             | —                    | —          | —           | 9       | 8     | 8        |
+| Judge           | `gpt-6-luna` correct | Haiku 5.5 correct |
+| --------------- | -------------------- | ----------------- |
+| `gpt-6-luna`    | 15                   | 4                 |
+| `gpt-6.3-astra` | 8                    | 6                 |
+
+The two judges agree on 25 of 32 `gpt-6-luna` answers and 22 of 32 Haiku answers.
 
 The judge's strictness moves with small rubric changes by as much as the gap between
 modes, so correctness differences of a few answers are not meaningful yet. The order is
@@ -367,10 +369,69 @@ eligible on development + validation. `calibrated-1` stays adopted: held-out was
 and recalibrating on held-out labels would spend it. This record is a known exception for the
 next calibration.
 
+## Production choice — 21 December 2026
+
+Issue #47 picked the web client's production answer model and default retrieval mode. Both runs
+below used the current corpus (`aef0c893`), Jev pinned to `jev-1.13.0`, filter `calibrated-1` and
+the `gpt-6-luna` judge with the second rubric. All 103 cases completed. Strictly correct answers:
+
+| Answer model                 | Split       | lexical | jev_alone | union | filtered |
+| ---------------------------- | ----------- | ------- | --------- | ----- | -------- |
+| `openai/gpt-6-luna`          | all         | 56      | 54        | 63    | 69       |
+|                              | development | 18 / 35 | 21        | 20    | 23       |
+|                              | validation  | 18 / 35 | 17        | 24    | 27       |
+|                              | held-out    | 20 / 33 | 16        | 19    | 19       |
+| `anthropic/claude-haiku-5.5` | all         | 37      | 35        | 47    | 45       |
+|                              | development | 10 / 35 | 8         | 13    | 13       |
+|                              | validation  | 18 / 35 | 13        | 19    | 16       |
+|                              | held-out    | 9 / 33  | 14        | 15    | 16       |
+
+Earlier runs with the same judge, not written up at the time (`generated/ask-quality/`, 8 October,
+corpus `a081dd46`; `generated/ask-quality-2026-10-09-haiku/`, 9 October): `gpt-6-luna` 58 / 69 / 60
+(lexical / union / filtered), Haiku 5.5 38 / 46 / 45.
+
+The filter removed 301 of the union's records (288 judge-irrelevant, 13 judge-relevant) and no
+required record; recall stays 91 % and prompts are 15 % shorter (16,754 → 14,216 characters).
+Against the union, filtered `gpt-6-luna` answers improved on 12 questions and regressed on 6, but
+held-out is a tie and on 8 October the order was reversed (69 union, 60 filtered). Union and filter
+remain within run-to-run noise on correctness; the filter is chosen for its shorter, more precise
+prompts at no measured loss of required evidence.
+
+Haiku covers facts about as well as `gpt-6-luna` (complete 74 against 69, union) but fails more
+often on unsupported claims (factual pass 61 against 96) and citations (72 against 94).
+
+### Judge bias check
+
+The judge is the same model as one candidate. Eight questions where the two answer models
+disagreed under union (`aim_bonus`, `lantern`, `level_up`, `inn_recovery`, `zone_of_control`,
+`arena`, `shove`, `turn_order`) were regraded with `openai/gpt-6.3-astra` as judge
+(`run-quality.ts --ids`, same cached answers), 32 answers per model:
+
+| Judge           | `gpt-6-luna` correct | Haiku 5.5 correct | Judges agree |
+| --------------- | -------------------- | ----------------- | ------------ |
+| `gpt-6-luna`    | 15                   | 4                 | —            |
+| `gpt-6.3-astra` | 8                    | 6                 | 25 / 22      |
+
+The `gpt-6-luna` judge favours its own answers: the gap on these questions shrinks from 11 to 2.
+Astra still fails 13 of Haiku's 32 answers on citations against none of `gpt-6-luna`'s, and 13 on
+unsupported claims against 3. The questions were chosen for disagreement, so this is a direction,
+not a rate.
+
+### Decision
+
+- Answer model: `openai/gpt-6-luna` (the code default; the same OpenRouter price as Haiku 5.5).
+- Default retrieval mode: `jev_filtered` when `TYPESAFE_API_KEY` is set (`defaultMode` in
+  `clients/web/src/lib/retrieval-modes.ts`), else `lexical`.
+- Not run: `anthropic/claude-sonnet-5.5`, `openai/gpt-6.2-sol` and `google/gemini-helium`. A
+  same-model judge would be unfair to them, and a fair comparison needs an independent judge on
+  all questions (about $20 with Astra).
+- `calibrate-filter.ts --check` reports `calibrated-1` stale (corpus, retrieval code and question
+  set changed; 107 new human labels). Recalibrate before changing the filter policy.
+
 ## Filter calibration plan
 
 Status: tooling implemented 5 October 2026. Development and validation were labelled and
-`calibrated-1` was adopted on 6 October 2026. Held-out was labelled and passed on 8 October 2026. Still to do: an answer regrade and the web default switch. Results so far are in the sections above; the filter
+`calibrated-1` was adopted on 6 October 2026. Held-out was labelled and passed on 8 October 2026. Answers were regraded and the web default switched to `jev_filtered` on 21 December 2026 ([Production choice](#production-choice--21-december-2026)); `calibrated-1` is now stale and due for recalibration. Results so far are in the sections above; the filter
 is described in [retrieval.md](retrieval.md#ask-pipeline).
 
 ### Goal
@@ -472,11 +533,11 @@ Extend `calibrate-filter.ts` rather than writing a new tool.
 
 ### Implementation status
 
-| Item                    | State                                                                                                                                                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1 Jev relevance cache | Already in place: `memoModel` keys on model id, question, record text and prompt. `calibrate-filter.ts` warns when the model id is a floating alias such as `jev-latest`. Jev is pinned to `jev-1.13.0` in `pins.ts`.  |
-| 1.2 Label text hashes   | `CaseReview.recordHashes`; stale labels are ignored by calibration and flagged in `/review`. Labels saved before this have no hash and stay trusted.                                                                   |
-| 1.3 Regrade             | Rerun `run-quality.ts` with the current retrieval. The previous grades are in `generated/ask-quality-2026-10-05-before-heading/`.                                                                                      |
-| 2 Record queue          | `/review?view=records`, buckets as above, progress against the targets.                                                                                                                                                |
-| 3 Policy choice         | Done 6 October: 391 reviewer labels, `calibrated-1` (0.95; tables and procedures 0.99; linked protected; no cap). See [Filter calibration on reviewed labels](#filter-calibration-on-reviewed-labels--6-october-2026). |
-| 4 Adopt                 | `CALIBRATED_FILTER` in `ranking.ts`, pinned in `tests/ask/ranking.test.ts`. Held-out passed 8 October. Web default stays `jev` until answers are regraded. `calibrate-filter.ts --check` detects a stale result.       |
+| Item                    | State                                                                                                                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1 Jev relevance cache | Already in place: `memoModel` keys on model id, question, record text and prompt. `calibrate-filter.ts` warns when the model id is a floating alias such as `jev-latest`. Jev is pinned to `jev-1.13.0` in `pins.ts`.                 |
+| 1.2 Label text hashes   | `CaseReview.recordHashes`; stale labels are ignored by calibration and flagged in `/review`. Labels saved before this have no hash and stay trusted.                                                                                  |
+| 1.3 Regrade             | Rerun `run-quality.ts` with the current retrieval. The previous grades are in `generated/ask-quality-2026-10-05-before-heading/`.                                                                                                     |
+| 2 Record queue          | `/review?view=records`, buckets as above, progress against the targets.                                                                                                                                                               |
+| 3 Policy choice         | Done 6 October: 391 reviewer labels, `calibrated-1` (0.95; tables and procedures 0.99; linked protected; no cap). See [Filter calibration on reviewed labels](#filter-calibration-on-reviewed-labels--6-october-2026).                |
+| 4 Adopt                 | `CALIBRATED_FILTER` in `ranking.ts`, pinned in `tests/ask/ranking.test.ts`. Held-out passed 8 October. Answers regraded and web default switched to `jev_filtered` 21 December. `calibrate-filter.ts --check` detects a stale result. |

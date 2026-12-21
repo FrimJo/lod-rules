@@ -385,8 +385,8 @@ fails to judge is kept, and if no record can be judged the pool is used unfilter
 runs only on a model analysis. Calibration and answer-quality results are in
 [ask-quality-evaluation.md](ask-quality-evaluation.md): on development and validation
 it drops no required or direct record, loses 4 % of supporting records and removes about
-half of the irrelevant ones. It is not the web default until held-out review and an answer
-regrade confirm that.
+half of the irrelevant ones. It passed held-out review, and since 21 December 2026 (#47)
+`jev_filtered` is the web client's default mode.
 
 **Prompt and check** (`prompt.ts`) tell the LLM to answer only from the evidence, to cite
 `[record.id]`, to name the quest for quest-scoped records, and to surface issues and

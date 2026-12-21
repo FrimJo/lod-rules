@@ -258,7 +258,10 @@ routes a question to rule families, then retrieves evidence, then optionally
 escalates, is the reason Laya is in the evaluation. The exporter does not grow
 that runtime here.
 
-No provider has been selected for production use. Published Laya and Jev
+No provider has been selected for production use in this rule-judgment layer. (The web
+client's ask retrieval uses Jev; its production choice is recorded in
+[ask-quality-evaluation.md](ask-quality-evaluation.md#production-choice--21-december-2026).)
+Published Laya and Jev
 benchmarks are not evidence about these rules. Run the gold set, read the
 disagreements, and only then change policy.
 
