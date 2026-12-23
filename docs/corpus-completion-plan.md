@@ -375,7 +375,7 @@ Extensions:
 - **Vector indexing** for retrieval (#46).
 - **Semantic-provider calibration** and production-provider selection (#47): done 21 December
   for the web client: `openai/gpt-6-luna` answers over `jev_filtered` retrieval (Jev
-  `jev-1.13.0`, filter `calibrated-1`), chosen on a graded run of all 102 questions with an
+  `jev-1.13.0`, filter `calibrated-1`, recalibrated to `calibrated-2` on 23 December), chosen on a graded run of all 102 questions with an
   independent-judge spot check
   ([ask-quality-evaluation.md](ask-quality-evaluation.md#production-choice--21-december-2026)).
   The rule-judgment layer in [semantic-decisions.md](semantic-decisions.md) still has no

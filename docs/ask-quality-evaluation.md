@@ -425,13 +425,44 @@ not a rate.
 - Not run: `anthropic/claude-sonnet-5.5`, `openai/gpt-6.2-sol` and `google/gemini-helium`. A
   same-model judge would be unfair to them, and a fair comparison needs an independent judge on
   all questions (about $20 with Astra).
-- `calibrate-filter.ts --check` reports `calibrated-1` stale (corpus, retrieval code and question
-  set changed; 107 new human labels). Recalibrate before changing the filter policy.
+- `calibrate-filter.ts --check` reported `calibrated-1` stale (corpus, retrieval code and question
+  set changed; 107 new human labels). It was recalibrated on 23 December; see below.
+
+## Filter recalibration — 23 December 2026
+
+`calibrate-filter.ts --judgments generated/ask-quality-2026-12-21-luna` replayed the 103 pools
+of the 21 December run (corpus `aef0c893`, `jev-1.13.0`, 0 new Jev requests) against its judge
+labels and the reviewer labels. 292 of 591 reviewer labels are stale because their record text
+changed since labelling, which leaves 299. Jev's p(irrelevant) separates relevant from
+irrelevant records with an AUC of 0.92 (reviewer labels: development 0.85, validation 0.97,
+held-out 0.94).
+
+`calibrated-1` is no longer eligible: on development it drops `combat.damage.hit_area`
+(`damage_calculation`, judge-direct, p = 0.96). The sweep chose `sweep-0.98-noexact`, adopted as
+`calibrated-2` (`CALIBRATED_FILTER` in `scripts/ask/ranking.ts`): drop at p(irrelevant) ≥ 0.98
+for every kind, linked records protected, no exact-match protection, no cap.
+
+| Policy         | Split       | Pool | Dropped | Required lost | Direct lost (trusted / reviewer) | Supporting lost (trusted / reviewer) | Reviewer-relevant loss (95 % bound) | Noise removed |
+| -------------- | ----------- | ---- | ------- | ------------- | -------------------------------- | ------------------------------------ | ----------------------------------- | ------------- |
+| `calibrated-1` | dev + val   | 840  | 203     | 0             | 1 / 0                            | 6 / 1                                | 1 % (≤ 4 %)                         | 46 %          |
+| `calibrated-2` | dev + val   | 840  | 186     | 0             | 0 / 0                            | 4 / 0                                | 0 % (≤ 2 %)                         | 43 %          |
+| `calibrated-2` | development | 410  | 83      | 0             | 0 / 0                            | 3 / 0                                | 0 % (≤ 5 %)                         | 38 %          |
+| `calibrated-2` | validation  | 430  | 103     | 0             | 0 / 0                            | 1 / 0                                | 0 % (≤ 4 %)                         | 47 %          |
+| `calibrated-2` | held-out    | 383  | 89      | 0             | 0 / 0                            | 3 / 0                                | 0 % (≤ 7 %)                         | 43 %          |
+
+Held-out had already been used to test `calibrated-1` in October, so it is a check here, not an
+untouched test. Its three supporting losses are judge labels (two `potion_of_cure_disease`
+quality effects and `core.action_points.spend` in `turn_order`).
+
+Answer regrade: still to do. A `gpt-6-luna` regrade under `calibrated-2`
+(`generated/ask-quality-2026-12-23-luna-c2/`) completed 66 cases before the OpenRouter key
+expired; those 66 are exactly the cases whose filtered evidence did not change, so they carry no
+information. The 37 changed cases need a rerun with a working key.
 
 ## Filter calibration plan
 
 Status: tooling implemented 5 October 2026. Development and validation were labelled and
-`calibrated-1` was adopted on 6 October 2026. Held-out was labelled and passed on 8 October 2026. Answers were regraded and the web default switched to `jev_filtered` on 21 December 2026 ([Production choice](#production-choice--21-december-2026)); `calibrated-1` is now stale and due for recalibration. Results so far are in the sections above; the filter
+`calibrated-1` was adopted on 6 October 2026. Held-out was labelled and passed on 8 October 2026. Answers were regraded and the web default switched to `jev_filtered` on 21 December 2026 ([Production choice](#production-choice--21-december-2026)); `calibrated-2` replaced it on 23 December 2026 ([Filter recalibration](#filter-recalibration--23-december-2026)). Results so far are in the sections above; the filter
 is described in [retrieval.md](retrieval.md#ask-pipeline).
 
 ### Goal
@@ -533,11 +564,11 @@ Extend `calibrate-filter.ts` rather than writing a new tool.
 
 ### Implementation status
 
-| Item                    | State                                                                                                                                                                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1 Jev relevance cache | Already in place: `memoModel` keys on model id, question, record text and prompt. `calibrate-filter.ts` warns when the model id is a floating alias such as `jev-latest`. Jev is pinned to `jev-1.13.0` in `pins.ts`.                 |
-| 1.2 Label text hashes   | `CaseReview.recordHashes`; stale labels are ignored by calibration and flagged in `/review`. Labels saved before this have no hash and stay trusted.                                                                                  |
-| 1.3 Regrade             | Rerun `run-quality.ts` with the current retrieval. The previous grades are in `generated/ask-quality-2026-10-05-before-heading/`.                                                                                                     |
-| 2 Record queue          | `/review?view=records`, buckets as above, progress against the targets.                                                                                                                                                               |
-| 3 Policy choice         | Done 6 October: 391 reviewer labels, `calibrated-1` (0.95; tables and procedures 0.99; linked protected; no cap). See [Filter calibration on reviewed labels](#filter-calibration-on-reviewed-labels--6-october-2026).                |
-| 4 Adopt                 | `CALIBRATED_FILTER` in `ranking.ts`, pinned in `tests/ask/ranking.test.ts`. Held-out passed 8 October. Answers regraded and web default switched to `jev_filtered` 21 December. `calibrate-filter.ts --check` detects a stale result. |
+| Item                    | State                                                                                                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1 Jev relevance cache | Already in place: `memoModel` keys on model id, question, record text and prompt. `calibrate-filter.ts` warns when the model id is a floating alias such as `jev-latest`. Jev is pinned to `jev-1.13.0` in `pins.ts`.                                                     |
+| 1.2 Label text hashes   | `CaseReview.recordHashes`; stale labels are ignored by calibration and flagged in `/review`. Labels saved before this have no hash and stay trusted.                                                                                                                      |
+| 1.3 Regrade             | Rerun `run-quality.ts` with the current retrieval. The previous grades are in `generated/ask-quality-2026-10-05-before-heading/`.                                                                                                                                         |
+| 2 Record queue          | `/review?view=records`, buckets as above, progress against the targets.                                                                                                                                                                                                   |
+| 3 Policy choice         | Done 6 October: 391 reviewer labels, `calibrated-1` (0.95; tables and procedures 0.99; linked protected; no cap). See [Filter calibration on reviewed labels](#filter-calibration-on-reviewed-labels--6-october-2026).                                                    |
+| 4 Adopt                 | `CALIBRATED_FILTER` in `ranking.ts`, pinned in `tests/ask/ranking.test.ts`. Held-out passed 8 October. Answers regraded and web default switched to `jev_filtered` 21 December. `calibrated-2` adopted 23 December. `calibrate-filter.ts --check` detects a stale result. |

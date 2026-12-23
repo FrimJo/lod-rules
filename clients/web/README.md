@@ -57,7 +57,7 @@ weights do not fit a Vercel function. They remain available to `npm run ask` in 
 
 `LOD_ANALYZER` sets the server default when it names an available mode. Otherwise the default
 is `jev_filtered` when `TYPESAFE_API_KEY` is set and `lexical` when it is not. The filter policy
-`calibrated-1` passed its held-out test, and with `openai/gpt-6-luna` answering the filtered mode
+The filter policy passed its held-out test, and with `openai/gpt-6-luna` answering the filtered mode
 gave the most correct answers
 ([docs/ask-quality-evaluation.md](../../docs/ask-quality-evaluation.md#production-choice--21-december-2026)).
 The browser saves its choice in `localStorage`

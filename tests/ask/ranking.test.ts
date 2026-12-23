@@ -8,6 +8,7 @@ import {
 import { collectCandidates, gatherEvidence } from '../../scripts/ask/evidence.ts';
 import { ask } from '../../scripts/ask/index.ts';
 import {
+  CALIBRATED_1_FILTER,
   CALIBRATED_FILTER,
   PROVISIONAL_FILTER,
   RELEVANCE_QUESTION,
@@ -157,7 +158,7 @@ describe('Jev relevance filter', () => {
   });
 
   it('pins calibrated-1: rules drop at 0.95, tables and procedures at 0.99', () => {
-    expect(CALIBRATED_FILTER).toEqual({
+    expect(CALIBRATED_1_FILTER).toEqual({
       id: 'calibrated-1',
       dropIrrelevantAt: 0.95,
       protectExact: false,
@@ -183,16 +184,50 @@ describe('Jev relevance filter', () => {
           },
         ]),
       );
-    expect(applyFilter(candidates, at(0.97), CALIBRATED_FILTER, 10).map((d) => d.kept)).toEqual([
+    expect(applyFilter(candidates, at(0.97), CALIBRATED_1_FILTER, 10).map((d) => d.kept)).toEqual([
       false,
       true,
       true,
     ]);
-    expect(applyFilter(candidates, at(0.99), CALIBRATED_FILTER, 10).map((d) => d.kept)).toEqual([
+    expect(applyFilter(candidates, at(0.99), CALIBRATED_1_FILTER, 10).map((d) => d.kept)).toEqual([
       false,
       false,
       false,
     ]);
+  });
+
+  it('pins calibrated-2: every kind drops at 0.98, linked records protected', () => {
+    expect(CALIBRATED_FILTER).toEqual({
+      id: 'calibrated-2',
+      dropIrrelevantAt: 0.98,
+      protectExact: false,
+      protectLinked: true,
+      cap: false,
+    });
+    const candidates = ['rule', 'table', 'procedure'].map((kind) => ({
+      id: `${kind}.x`,
+      kind,
+      why: ['search'],
+      sources: ['lexical' as const],
+      exact: false,
+    }));
+    const at = (p: number) =>
+      new Map(
+        candidates.map((c): [string, RecordJudgment] => [
+          c.id,
+          {
+            id: c.id,
+            relevance: 'irrelevant',
+            probabilities: { direct: 1 - p, supporting: 0, irrelevant: p },
+          },
+        ]),
+      );
+    expect(applyFilter(candidates, at(0.97), CALIBRATED_FILTER, 10).every((d) => d.kept)).toBe(
+      true,
+    );
+    expect(applyFilter(candidates, at(0.98), CALIBRATED_FILTER, 10).some((d) => d.kept)).toBe(
+      false,
+    );
   });
 
   it('keeps records below the threshold', async () => {

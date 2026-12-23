@@ -80,18 +80,33 @@ export const PROVISIONAL_FILTER: FilterPolicy = {
 };
 
 /**
- * Chosen on development + validation against 391 reviewer relevance labels (judge labels
- * where none exist): no reviewer- or judge-direct and no required record dropped, supporting
- * loss 4.3 %, 51 % of irrelevant records removed. A table or procedure judged alone reads as
- * noise more often, hence its stricter line. See docs/ask-quality-evaluation.md.
+ * Chosen 6 October 2026 on development + validation against 391 reviewer relevance labels
+ * (judge labels where none exist): no reviewer- or judge-direct and no required record dropped,
+ * supporting loss 4.3 %, 51 % of irrelevant records removed. A table or procedure judged alone
+ * reads as noise more often, hence its stricter line. Replaced by `calibrated-2`.
  */
-export const CALIBRATED_FILTER: FilterPolicy = {
+export const CALIBRATED_1_FILTER: FilterPolicy = {
   id: 'calibrated-1',
   dropIrrelevantAt: 0.95,
   protectExact: false,
   protectLinked: true,
   cap: false,
   dropAtByKind: { table: 0.99, procedure: 0.99 },
+};
+
+/**
+ * Chosen 23 December 2026 on development + validation of the 21 December graded run, against
+ * 299 current reviewer relevance labels (judge labels where none exist): no reviewer- or
+ * judge-direct and no required record dropped, trusted supporting loss 3 %, 43 % of irrelevant
+ * records removed. `calibrated-1` dropped a judge-direct record on that run. See
+ * docs/ask-quality-evaluation.md#filter-recalibration--23-december-2026.
+ */
+export const CALIBRATED_FILTER: FilterPolicy = {
+  id: 'calibrated-2',
+  dropIrrelevantAt: 0.98,
+  protectExact: false,
+  protectLinked: true,
+  cap: false,
 };
 
 const DEPENDENCY_LINK = /^expand:(uses_table|depends_on|step_rule)$/;
