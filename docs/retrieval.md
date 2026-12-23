@@ -377,9 +377,10 @@ issues, external dependencies and citations.
 the union pool, lexical records included. Jev gets the question and one candidate per
 request (the same text the LLM would see, plus its issues and unavailable-book
 dependencies) and chooses `direct`, `supporting` or `irrelevant`. Policy
-`calibrated-1`, chosen on reviewer labels, drops a record when p(irrelevant) ≥ 0.95 (≥ 0.99
-for tables and procedures), except records reached through a `uses_table`, `depends_on` or
-`step_rule` link. It replaced `provisional-1` (≥ 0.9 for every kind). It never adds a record. A record Jev
+`calibrated-2`, chosen on reviewer labels, drops a record when p(irrelevant) ≥ 0.98, except
+records reached through a `uses_table`, `depends_on` or `step_rule` link. It replaced
+`calibrated-1` (≥ 0.95, ≥ 0.99 for tables and procedures), which replaced `provisional-1`
+(≥ 0.9 for every kind). It never adds a record. A record Jev
 fails to judge is kept, and if no record can be judged the pool is used unfiltered.
 `AskResult.filter` lists every keep/drop decision with Jev's probabilities. The filter
 runs only on a model analysis. Calibration and answer-quality results are in
